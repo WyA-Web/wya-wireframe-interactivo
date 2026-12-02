@@ -345,7 +345,7 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .sol--dial > .wrap, .sdial { height: 100%; }   /* la escena fija necesita todo el alto de la sección para quedarse quieta */
 .sol--dial .sol__cards { display: none; }
 .sdial__escena { position: sticky; top: 0; display: flex; flex-direction: column; height: calc(100 * var(--vh, 1vh)); padding: 150px 0 48px; }
-.sdial__escena .sol__row { flex: none; }
+.sdial__escena .sol__row { flex: none; position: relative; z-index: 1; }   /* encima del aro: la línea morada y el título tapan el círculo */
 .sdial__escena .rul { max-width: 480px; gap: 0; }   /* la bajada empieza donde empieza la foto y tiene su mismo ancho */
 .sdial__escena .rul__chev { display: none; }   /* sin la flecha: el texto queda alineado con el borde de la foto */
 .sdial__cuerpo { position: relative; flex: 1; margin-top: 32px; }
