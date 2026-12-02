@@ -1,0 +1,783 @@
+/* Wireframe Hi-Fi · Grupo WYA · Inicio
+   Medidas y colores: frame 135:1761 de Figma (1920 × 7334), página «05 Wireframe HiFi».
+   Movimiento: 150 / 300 / 600 ms; solo transform y opacity. */
+
+:root {
+  --ink: #1a1523; --g700: #4a4458; --g500: #6e6880; --g400: #8b84a0;
+  --g300: #cfcbd8; --g100: #f4f3f7; --white: #fff;
+  --p100: #ebe3fb; --p500: #7638d0; --p700: #5b21b6; --p800: #4a1a94; --cyan: #38bdf8; --cyan-d: #0369a1;
+  --title: "Geist", system-ui, "Segoe UI", Arial, sans-serif;
+  --text: "Inter", system-ui, "Segoe UI", Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, Consolas, monospace;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ease-io: cubic-bezier(.65, 0, .35, 1);   /* «ease in and out» de Smart Animate, para el hero deslizable */
+  --t1: 150ms; --t2: 300ms; --t3: 600ms;
+  --pad: 130px;
+  --fila: 48px;                                   /* alto mínimo de la fila título + bajada de Servicios */
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 16px/26px var(--text); color: var(--ink); background: var(--white); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+main:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--foco, var(--cyan)); outline-offset: 4px; border-radius: 4px; }
+.prod, .casos, .nos, .skip { --foco: var(--cyan-d); }
+.wrap { width: min(1440px, 100% - 48px); margin-inline: auto; }
+
+.skip { position: fixed; z-index: 100; left: 16px; top: 16px; padding: 12px 16px; background: var(--white); color: var(--ink); border-radius: 8px; transform: translateY(-100px); }
+.skip:focus { transform: none; }
+
+/* ---- Tipografía: Geist en títulos, Inter en textos, Geist Mono en rótulos ---- */
+.display, .h1, .h2, .h3, .h4 { font-family: var(--title); font-weight: 600; }
+.display { font-size: 72px; line-height: 76px; letter-spacing: -.02em; }
+.h1 { font-size: 56px; line-height: 64px; letter-spacing: -.02em; }
+.h2 { font-size: 40px; line-height: 48px; letter-spacing: -.01em; }
+.h3 { font-size: 28px; line-height: 36px; }
+.h4 { font-size: 20px; line-height: 28px; }
+.body-l { font-size: 20px; line-height: 32px; }
+.small { font-size: 14px; line-height: 22px; }
+.over { font: 500 12px/16px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--cyan); }
+
+/* ---- Botones ---- */
+.btns { display: flex; flex-wrap: wrap; gap: 16px; }
+/* Botón sólido: estilo de los botones oscuros de infosys.com (.cta-btn), en el morado WYA: degradado más claro arriba,
+   sin sombra (30-11); al pasar el cursor se aclara un poco y la flecha diagonal sale y vuelve a entrar.
+   El mismo degradado y la misma reacción van en los demás botones morados: redes (.red) y flecha de Productos (.pcard__ir) */
+.btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: 8px; background: var(--p700); color: var(--white); font: 600 16px/24px var(--text); transition: transform var(--t1) var(--ease), background-color var(--t1) var(--ease); }
+.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(var(--p500) 26.47%, var(--p700) 100%); }
+.btn::after, .red::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgb(255 255 255 / .14); opacity: 0; transition: opacity var(--t2) var(--ease); }
+.btn:hover::after, .btn:focus-visible::after, .red:hover::after, .red:focus-visible::after { opacity: 1; }
+.btn--m { min-height: 48px; padding: 0 24px; }
+/* Botón de contorno */
+.btn--line { background: none; border: 2px solid var(--white); color: var(--white); box-shadow: none; }
+.btn--line::before, .btn--line::after { display: none; }
+/* Hover estándar (30-11): ningún botón se eleva; todos se aclaran con un fundido de la misma duración */
+.btn--line { transition: background-color var(--t2) var(--ease); }
+.btn--line:hover, .btn--line:focus-visible { background: rgb(255 255 255 / .12); }
+.btn:focus-visible { border-radius: 8px; }
+.btn:active { transform: none; }
+.arrow { stroke: var(--white); stroke-width: 1.5; transition: transform var(--t1) var(--ease); }
+.btn--line:hover .arrow { transform: translateX(4px); }
+.btn:not(.btn--line) .arrow { transform: rotate(-45deg); }
+.btn:not(.btn--line):hover .arrow, .btn:not(.btn--line):focus-visible .arrow { animation: btn-flecha 1.4s linear 1; }
+@keyframes btn-flecha {
+  0%   { opacity: 1; transform: translate(0, 0) rotate(-45deg); }
+  25%  { opacity: 0; transform: translate(10px, -10px) rotate(-45deg); }
+  26%  { opacity: 0; transform: translate(-10px, 10px) rotate(-45deg); }
+  55%  { opacity: 1; transform: translate(0, 0) rotate(-45deg); }
+}
+
+/* ---- Header ---- */
+.header { position: fixed; z-index: 50; inset: 0 0 auto; color: var(--white); transition: transform var(--t2) var(--ease); }
+/* Barra fija: vidrio oscuro como los desplegables (tinte de tinta + desenfoque del fondo), con más tinte para que el texto
+   blanco se lea también sobre secciones claras (contraste ≥ 6:1 sobre blanco) */
+.header::before { content: ""; position: absolute; inset: 0; border-bottom: 1px solid rgb(255 255 255 / .1);
+  background: linear-gradient(135deg, rgb(255 255 255 / .07), rgb(255 255 255 / 0) 45%), rgb(26 21 35 / .5);   /* 50 % de transparencia (30-11). Sobre secciones blancas el menú queda en 3,1:1 de contraste */
+  -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3);
+  opacity: 0; transition: opacity var(--t2) var(--ease); }
+.header.is-fixed { transform: translateY(-34px); }
+.header.is-fixed::before { opacity: 1; }
+.header__row { position: relative; display: flex; align-items: center; height: 114px; padding: 50px 0 16px; }
+.logo { display: flex; align-items: center; gap: 12px; color: var(--white); font: 600 20px/28px var(--title); white-space: nowrap; }
+.menu { display: flex; flex: 1; align-items: center; justify-content: space-between; margin-left: clamp(24px, calc(calc(27.7 * var(--vw, 1vw)) - 266px), 266px); }
+.nav { display: flex; align-items: center; gap: clamp(16px, calc(1.67 * var(--vw, 1vw)), 32px); }
+.nav__link { display: flex; align-items: center; gap: 7px; line-height: 26px; white-space: nowrap; transition: opacity var(--t1) var(--ease); }
+.nav__link:hover { opacity: .72; }
+.chev { stroke: var(--g300); stroke-width: 1.5; transition: transform var(--t2) var(--ease); }
+[aria-expanded="true"] > .chev { transform: rotate(180deg); }
+.drop { position: relative; }
+/* Desplegables con el vidrio del hero (148:7655): esmerilado que deja ver la cinta detrás.
+   El tinte asegura el contraste del texto blanco aunque el panel quede sobre una sección clara */
+.drop__panel { position: absolute; top: 100%; left: -16px; min-width: 288px; padding: 8px; margin-top: 35px;   /* 8 px bajo el borde de la barra (está a 27 px del menú): el borde superior no queda encima del vidrio de la barra */
+  border: 1px solid rgb(255 255 255 / .1); border-radius: 16px;
+  background: linear-gradient(135deg, rgb(255 255 255 / .07), rgb(255 255 255 / 0) 45%), rgb(26 21 35 / .64);
+  -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3); box-shadow: 0 16px 48px rgb(0 0 0 / .3); }
+.header.is-fixed .drop__panel { background-color: rgb(26 21 35 / .82); }   /* con el header fijo, el panel puede quedar sobre secciones blancas */
+.drop__panel::before { content: ""; position: absolute; inset: -36px 0 100%; }   /* puente invisible: el menú no se cierra al bajar el mouse hasta el panel */
+.drop__panel a { display: block; padding: 10px 12px; border-radius: 8px; transition: background-color var(--t1) var(--ease); }
+.drop__panel a:hover, .drop__panel a:focus-visible { background: rgb(255 255 255 / .1); color: var(--white); }
+.drop__panel a:focus-visible { outline-offset: -2px; }
+.drop__panel--serv { display: grid; grid-template-columns: repeat(2, max-content); gap: 16px; padding: 16px 8px 8px; }
+.drop__panel--serv a { padding: 8px 12px; }
+.drop__cat { padding: 0 12px 4px; font: 500 12px/16px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--g400); }
+/* Se abre desplegándose de arriba abajo, sin fundido: un fundido de opacidad anula el desenfoque del vidrio en Chrome */
+/* Aparece entero, con transparencia y un leve desplazamiento. Antes se abría con clip-path de arriba hacia abajo y en el primer
+   instante solo se veía la franja del borde superior, que parecía una línea blanca (bug corregido el 30-11) */
+.js .drop__panel { visibility: hidden; opacity: 0; transform: translateY(-8px); transition: opacity var(--t2) var(--ease), transform var(--t2) var(--ease), visibility 0s var(--t2); }
+.js [aria-expanded="true"] + .drop__panel { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+html:not(.js) .drop__panel { display: none; }
+html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__panel { display: block; }
+.burger { display: none; }
+
+/* ---- Portada: la cinta queda detrás del hero y del inicio de Servicios ---- */
+.portada { position: relative; overflow: clip; background: var(--ink); }
+.cinta { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+/* Velo bajo el menú: la cinta pasa por detrás del header */
+.portada::after { content: ""; position: absolute; inset: 0 0 auto; height: 150px; background: linear-gradient(rgb(26 21 35 / .88), rgb(26 21 35 / .78) 55%, rgb(26 21 35 / 0)); pointer-events: none; opacity: 0; }
+@media (max-width: 1199px), (min-aspect-ratio: 9/5) { .portada::after { opacity: 1; } }
+.portada > section { position: relative; z-index: 1; }
+
+/* ---- 1.1 Hero ---- */
+/* El hero ocupa la pantalla completa (Figma 135:2430, 1080 de alto) y Servicios ya no se asoma.
+   El bloque de texto va centrado en la vertical (a 1080: título en y 362, botones hasta y 718) */
+.hero { display: flex; flex-direction: column; color: var(--white); min-height: calc(100 * var(--vh, 1vh)); min-height: calc(100 * var(--svh, 1svh)); }
+.hero::before { content: ""; flex: 1 0 0; min-height: 128px; }   /* deja libre la altura del menú */
+.hero::after { content: ""; flex: 1 0 0; min-height: 48px; }
+.hero > .wrap { flex: none; }
+.hero__grid > div { max-width: 710px; }   /* una columna: título, línea, subtítulo y botones (el subtítulo no se escala: 2 renglones) */
+/* --k escala la composición del hero como el frame de Figma (1 = 1920×1080). script.js la calcula con el alto de la ventana
+   y el ancho del contenido; así, en ventanas más bajas, títulos, espacios y la captura bajan juntos y no se aprietan */
+.hero { --k: 1; }
+.hero .display { font-size: max(44px, calc(72px * var(--k))); line-height: 1.056; }
+.line { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; white-space: nowrap; }
+.line > span { display: block; }
+.hero__btns { margin-top: calc(32px * var(--k)); }
+.hero__sub { color: var(--g100); }
+
+.hero__slides { position: relative; }
+/* Línea morada de 64 × 4 a 16 px del título y a 32 px del subtítulo (Rectangle 4, 295:190, #5B21B6) */
+.hero__sub { margin-top: calc(16px * var(--k)); }
+.hero__sub::before { content: ""; display: block; width: 64px; height: 4px; margin-bottom: calc(32px * var(--k)); background: var(--p700); }
+
+/* ---- 1.2 Servicios (Frame 36, 299:204): sección completa bajo el hero, sobre el fondo de la portada (130 px arriba y abajo) ---- */
+.sol { color: var(--white); padding: var(--pad) 0; }
+.sol__row { display: flex; align-items: flex-start; justify-content: space-between; gap: 32px; min-height: var(--fila); }
+.sol__row .h2 { white-space: nowrap; }
+/* Línea morada de 64 × 4 a 16 px del título, como la del hero (302:269) */
+.sol__row .h2::after { content: ""; display: block; width: 64px; height: 4px; margin-top: 16px; background: var(--p700); }
+.rul { display: flex; align-items: flex-start; gap: 8px; min-width: 0; max-width: 710px; color: var(--white); }   /* Frame 38: 710 px, 2 renglones a 1920 */
+/* 299:208: morada y alineada con el primer renglón (centrada en sus 32 px de alto), no con el bloque entero */
+.rul__chev { flex: none; margin-top: 7.5px; margin-top: calc((1lh - 17px) / 2); stroke: var(--p700); stroke-width: 2.3; }
+
+.sol__cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, calc(2.5 * var(--vw, 1vw)), 48px); margin-top: 64px; }
+.scard { display: flex; --foco: var(--cyan-d); scroll-margin-top: 104px; }
+.scard__in { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 565px; padding: 24px 24px 0; border-radius: 16px; background: var(--white); color: var(--ink); overflow: hidden; transition: transform var(--t2) var(--ease); }
+.scard--gris .scard__in { background: var(--g100); }
+.scard h3 { min-height: 56px; text-transform: uppercase; }
+.scard__lista { display: grid; gap: 6px; margin: 16px 0 19px; padding-top: 16px; border-top: 1px solid rgb(26 21 35 / .12); }
+.scard__lista a { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 24px; font-weight: 500; font-size: 15px; line-height: 20px; color: var(--p700); }
+.scard__lista a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.scard__lista svg { stroke-width: 2; transition: transform var(--t1) var(--ease); }
+.scard__lista a:hover svg { transform: translate(2px, -2px); }
+.scard__foto { aspect-ratio: 324 / 255; margin: auto -24px 0; flex: none; border-radius: 100% 0 0 0; overflow: hidden; transform: translateZ(0); }
+.scard:nth-child(even) .scard__foto { border-radius: 0 100% 0 0; }
+.scard__foto { position: relative; }
+.scard__foto img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--t3) var(--ease); }
+/* Al pasar el mouse (o con el foco en la tarjeta), la foto aparece en su color original */
+.scard__foto .scard__color { position: absolute; inset: 0; opacity: 0; transition: opacity var(--t3) var(--ease), transform var(--t3) var(--ease); }
+.scard__in:hover .scard__color, .scard__in:focus-within .scard__color { opacity: 1; }
+.scard__in:hover { transform: translateY(-8px); }
+.scard__in:hover img { transform: scale(1.05); }
+
+/* ---- 1.3 PRODUCTOS · bloque aislado ----
+   Los valores en vw equivalen a los px del wireframe y se topan a partir de 1440 de ancho. */
+.prod { background: var(--white); }
+/* Recorrido de Productos: el título queda fijo al centro y las tarjetas pasan por encima.
+   Al final solo debe quedar el título, como al inicio: la última tarjeta (Pedidos) sale por arriba de la pantalla
+   antes de que el título se suelte, y bajo el título queda media pantalla de aire.
+   Alto = posición de Pedidos + su alto + una pantalla. Alto de tarjeta = contenido × 0,30625 (45,972 % × 441/662; cqw = ancho de la sección) */
+.prod { container-type: inline-size; }
+.prod__in { position: relative; height: calc(min(2127px, calc(147.71 * var(--vw, 1vw))) + min(1440px, 100cqw - 48px) * .30625 + calc(100 * var(--vh, 1vh))); padding: min(476px, calc(33 * var(--vw, 1vw))) 0 calc(calc(50 * var(--vh, 1vh)) - 64px); }
+.prod__title { position: sticky; top: calc(calc(50 * var(--vh, 1vh)) - 64px); z-index: 1; max-width: 597px; margin-inline: auto; text-align: center; }
+.pcinta { position: absolute; z-index: 2; display: block; pointer-events: none; }   /* debajo de las tarjetas, encima del título */
+.prod__cards { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.pcard { position: absolute; width: 45.972%; aspect-ratio: 662 / 441; pointer-events: auto; scroll-margin-top: 160px; }
+.pcard--1 { left: 38.611%; top: min(1080px, calc(75 * var(--vw, 1vw))); }
+.pcard--2 { left: 54.028%; top: min(1609px, calc(111.74 * var(--vw, 1vw))); }
+.pcard--3 { left: 0;       top: min(2127px, calc(147.71 * var(--vw, 1vw))); }
+.pcard__in { position: relative; height: 100%; border-radius: 16px; background: var(--ink); color: var(--white); overflow: hidden; container-type: inline-size; }
+.pcard__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform var(--t3) var(--ease); }
+.pcard__in::after { content: ""; position: absolute; inset: auto 0 0; height: 54.65%; background: linear-gradient(rgb(26 21 35 / 0), rgb(26 21 35 / .9) 75%, rgb(26 21 35 / .96)); }
+.pcard__ir { position: absolute; z-index: 1; }
+.pcard__in h3 { font-size: clamp(18px, 4.23cqw, 28px); line-height: 1.286; }
+.pcard__in h3 a { outline: none; }
+.pcard__in h3 a::after { content: ""; position: absolute; z-index: 3; inset: 0; }  /* toda la tarjeta es el enlace */
+.pcard__in h3 span { position: absolute; z-index: 1; left: 32px; right: 96px; bottom: 32px; }
+.pcard__in:has(a:focus-visible) { outline: 2px solid var(--foco); outline-offset: 4px; }
+.pcard__ir { right: 32px; bottom: 26px; isolation: isolate; overflow: hidden; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--white); color: var(--p700); transition: color var(--t1) var(--ease); }
+.pcard__ir::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(var(--p500) 26.47%, var(--p700) 100%); opacity: 0; transition: opacity var(--t2) var(--ease); }
+.pcard__ir svg { stroke-width: 2; transition: transform var(--t2) var(--ease); }
+.pcard__in:hover .pcard__foto { transform: scale(1.04); }
+/* Como en Servicios: al pasar el mouse (o con el foco en la tarjeta), la foto aparece en su color original */
+.pcard__in .pcard__color { opacity: 0; transition: opacity var(--t3) var(--ease), transform var(--t3) var(--ease); }
+.pcard__in:hover .pcard__color, .pcard__in:focus-within .pcard__color { opacity: 1; }
+.pcard__in:hover .pcard__ir { color: var(--white); }
+.pcard__in:hover .pcard__ir::before { opacity: 1; }
+.pcard__in:hover .pcard__ir svg { transform: translate(2px, -2px); }
+
+/* ---- 1.4 Casos ---- */
+.casos { position: relative; isolation: isolate; overflow: hidden; background: var(--p100); padding: var(--pad) 0; }
+/* Fondo con parallax: script.js mueve la capa a la mitad de la velocidad del scroll. Recorre ±(alto de ventana + alto de sección) / 4,
+   así que sobresale justo eso por arriba y por abajo: 25 % de la sección + 25vh */
+.casos::before { content: ""; position: absolute; z-index: -1; inset: calc(-25% - calc(25 * var(--vh, 1vh))) 0; background: url(assets/img/casos.jpg) 50% 50% / cover; transform: translate3d(0, var(--py, 0px), 0); }
+.casos .h2 { text-align: center; }
+.logos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(16px, calc(1.25 * var(--vw, 1vw)), 24px); margin-top: 32px; }
+.logo-c { display: grid; place-items: center; height: 112px; padding: 12px; border-radius: 16px; background: var(--white); }
+.logo-c { transition: transform var(--t2) var(--ease); }
+.logo-c img { max-width: 100%; max-height: 100%; height: auto; object-fit: contain; }   /* tamaño = width y height del HTML (compensación óptica); si la caja se angosta, baja en proporción */
+.logo-c:hover { transform: translateY(-4px); }
+
+/* ---- 1.5 Nosotros ---- */
+/* ---- 1.5 Nosotros (306:370): 1440 = video 785 + 128 + columna 527 ---- */
+.nos { position: relative; background: var(--white); }
+.nos__pin { position: relative; isolation: isolate; overflow: hidden; padding: var(--pad) 0; }
+/* Dos manchas lilas muy desenfocadas con grano a la izquierda (Figma 358:84 y 358:85); se mueven como las del hero */
+.nos__fondo { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; pointer-events: none; }
+.nos__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 48px; }
+.nos__titulo { color: var(--ink); }
+.nos__txt { max-width: 527px; flex: 0 1 527px; color: var(--g700); }
+.nos__grid { display: grid; grid-template-columns: minmax(0, 785fr) minmax(0, 527fr); column-gap: clamp(48px, calc(6.7 * var(--vw, 1vw)), 128px); align-items: center; margin-top: 64px; }
+.video { position: relative; display: grid; place-items: center; aspect-ratio: 785 / 440; border-radius: 16px; background: var(--ink); overflow: hidden; }
+.video__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform var(--t3) var(--ease); }
+.video:hover .video__foto { transform: scale(1.04); }
+.play { position: relative; width: 96px; height: 96px; border-radius: 50%; transition: transform var(--t2) var(--ease); }
+.play:focus-visible { border-radius: 50%; }
+.play svg { position: relative; stroke: none; }
+.play circle { fill: var(--white); }
+.play path { fill: var(--p700); }
+.play__ring { position: absolute; inset: 0; border-radius: 50%; background: var(--white); opacity: 0; }
+.play:hover { transform: scale(1.06); }
+.play:hover .play__ring { animation: ring 1200ms var(--ease) infinite; }
+@keyframes ring { from { transform: scale(1); opacity: .5; } to { transform: scale(1.5); opacity: 0; } }
+.video__msg { position: absolute; bottom: 24px; padding: 8px 16px; border-radius: 8px; background: var(--ink); color: var(--white); opacity: 0; transform: translateY(8px); transition: opacity var(--t2) var(--ease), transform var(--t2) var(--ease); }
+.video__msg.is-on { opacity: 1; transform: none; }
+/* Columna derecha: Misión y Visión, o Nuestros valores, en la misma celda */
+/* Columna derecha (Frame 53): los dos estados en la misma celda y el switch 32 px debajo */
+.nos__der { display: grid; grid-template-rows: auto auto; }
+.nos__estado { grid-area: 1 / 1; }
+.nos__mv { align-self: start; }
+.nos__bloque { display: grid; gap: 8px; }
+.nos__ico { fill: none; stroke: var(--p700); stroke-width: 2; }
+.nos__bloque .h3 { color: var(--ink); }
+.nos__bloque .body-l { color: var(--g700); }
+.nos__linea { height: 0; margin: 16px 0; border: 0; border-top: 1px solid var(--ink); }
+/* Valores (311:611): filas con ícono de 40 px y nombre, separadas por líneas de 1 px; terminan 24 px más arriba que Visión */
+.nos__val { align-self: end; margin-bottom: 24px; }
+.valores { display: grid; }
+.valor { display: flex; align-items: center; gap: 12px; color: var(--ink); }
+.valor__txt { display: grid; gap: 2px; }
+.valor__txt .small { color: var(--g700); }
+.valor + .valor { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--ink); }
+/* Switch: píldora morada de 32 × 8 = estado activo; punto gris de 8 × 8 = el otro */
+.nos__switch { grid-area: 2 / 1; display: flex; align-items: center; gap: 4px; margin-top: 32px; }
+.nos__switch button { position: relative; width: 8px; height: 8px; border-radius: 99px; background: #bfbfbf; transition: width var(--t2) var(--ease), background-color var(--t2) var(--ease); }
+.nos__switch button::before { content: ""; position: absolute; inset: -18px -6px; }   /* área de toque de 44 px */
+.nos__switch button[aria-current="true"] { width: 32px; background: var(--p700); }
+.nos__switch button:not([aria-current="true"]):hover { background: var(--p500); }
+.nos__switch button:focus-visible { border-radius: 99px; }
+.oculto { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Cambio con scroll (solo con .nos--fija, que pone script.js): la sección queda fija un tramo y cambia la columna derecha */
+/* Fija: ocupa la pantalla entera (fondo blanco) con el contenido centrado, así la sección siguiente no asoma por debajo mientras está fija.
+   Tramo corto (35vh): el scroll no se siente trabado. (01-12) vw y vh van como variables: en Laptop valen lo que valdrían a 1440 */
+.nos--fija { height: calc(calc(100 * var(--vh, 1vh)) + var(--nos-tramo, calc(35 * var(--vh, 1vh)))); height: calc(calc(100 * var(--svh, 1svh)) + var(--nos-tramo, calc(35 * var(--vh, 1vh)))); }
+/* (01-12) En laptops de poca altura la sección no cabe entera: igual queda fija, con el borde de abajo alineado al de la pantalla
+   (--nos-top negativo y --nos-alto, script.js), en vez de pasar a todo apilado */
+.nos--fija.es-alta { height: calc(var(--nos-alto) + var(--nos-tramo, calc(35 * var(--vh, 1vh)))); }
+/* Antes, si no cabe, se achican los márgenes: 96 arriba (header + 16) y 32 abajo. Así en 1024–1366 × 768–800 cabe entera */
+.nos--fija.es-justa .nos__pin { padding: 96px 0 32px; }
+.nos--fija .nos__pin { position: sticky; top: var(--nos-top, 0px); display: flex; flex-direction: column; justify-content: center; min-height: calc(100 * var(--vh, 1vh)); min-height: calc(100 * var(--svh, 1svh)); }
+.nos--fija .nos__estado { transition: opacity 700ms var(--ease), transform 700ms var(--ease), visibility 0s; }
+.nos--fija .nos__val { opacity: 0; visibility: hidden; transform: translateY(24px); transition: opacity 700ms var(--ease), transform 700ms var(--ease), visibility 0s 700ms; }
+.nos--fija.is-valores .nos__mv { opacity: 0; visibility: hidden; transform: translateY(-24px); transition: opacity 700ms var(--ease), transform 700ms var(--ease), visibility 0s 700ms; }
+.nos--fija.is-valores .nos__val { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+/* Las filas de valores entran una tras otra, para que el cambio se note */
+.nos--fija .valor { opacity: 0; transform: translateY(14px); transition: opacity 500ms var(--ease), transform 500ms var(--ease); }
+.nos--fija.is-valores .valor { opacity: 1; transform: none; transition-delay: calc(150ms + var(--i, 0) * 110ms); }
+/* Sin cambio con scroll (celular, ventanas bajas, «reducir movimiento»): los valores van debajo */
+.nos:not(.nos--fija) .nos__val { grid-area: 2 / 1; margin: 48px 0 0; }
+.nos:not(.nos--fija) .nos__switch { display: none; }
+
+
+/* ---- 1.6 Llamado final ---- */
+/* ---- 1.6 Contacto (Figma 135:2529): 1440 = columna 528 + 202 + formulario 710 ---- */
+.contacto { position: relative; overflow: hidden; background: var(--p700); color: var(--white); padding: var(--pad) 0; }
+.contacto__fondo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.contacto__grid { position: relative; display: grid; grid-template-columns: minmax(0, 528fr) minmax(0, 710fr); column-gap: clamp(48px, calc(10.5 * var(--vw, 1vw)), 202px); align-items: center; }
+.contacto__txt { margin-top: 32px; }
+/* Recuadro de vidrio (327:1377): negro al 25 % con desenfoque del fondo; contenido de 411 px centrado */
+.contacto__vidrio { margin-top: 64px; padding: 58px clamp(24px, calc(3.1 * var(--vw, 1vw)), 59px); border-radius: 8px; background: rgb(0 0 0 / .25); -webkit-backdrop-filter: blur(48px); backdrop-filter: blur(48px); }
+.redes { display: flex; gap: 12px; margin-top: 16px; }
+.red { position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--p700); }
+.red::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(var(--p500) 26.47%, var(--p700) 100%); }
+.red svg { fill: none; stroke: var(--white); stroke-width: 1.8; }
+.red svg.lleno { fill: var(--white); stroke: none; }
+.red:focus-visible { border-radius: 50%; }
+.datos { display: grid; gap: 10px; margin-top: 16px; font-size: 20px; line-height: 32px; }
+.datos li, .datos a { display: flex; align-items: center; gap: 12px; }
+.datos svg { fill: none; stroke: var(--white); stroke-width: 1.5; }
+.datos a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+/* Formulario (327:1334): tarjeta blanca, 64 px arriba y abajo, 32 a los costados */
+.form { padding: 64px 32px; border-radius: 8px; background: var(--white); color: var(--ink); }
+.form__campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; margin-top: 32px; }
+.campo { display: grid; gap: 10px; align-content: start; }   /* (01-12) si el campo vecino muestra un error y la fila crece, este no se estira */
+.campo--ancho { grid-column: 1 / -1; }
+.campo label { font: 600 18px/26px var(--title); }
+.req { color: var(--p700); }
+.campo input, .campo textarea { width: 100%; padding: 0 0 8px; border: 0; border-bottom: 1px solid rgb(0 0 0 / .25); border-radius: 0; background: none; color: var(--ink); font: 400 16px/26px var(--text); transition: border-color var(--t1) var(--ease), box-shadow var(--t1) var(--ease); }
+.campo textarea { height: 94px; resize: vertical; }
+.campo input::placeholder, .campo textarea::placeholder { color: var(--g500); opacity: 1; }
+.campo input:focus, .campo textarea:focus { outline: none; border-bottom-color: var(--p700); box-shadow: 0 1px 0 var(--p700); }
+/* (01-12) El error no ocupa espacio propio: aparece en el hueco que ya hay debajo del campo (32 px entre filas, 24 en celular,
+   32 antes del botón), así el formulario no crece ni salta al mostrarlo */
+.campo, .form__legal, .rcampo { position: relative; }
+.campo__error { position: absolute; top: calc(100% + 2px); left: 0; right: 0; min-height: 0; color: #b91c1c; font-size: 14px; line-height: 22px; }
+.campo__error:empty { display: none; }
+.campo.is-error input, .campo.is-error textarea { border-bottom-color: #b91c1c; box-shadow: 0 1px 0 #b91c1c; }
+.form__legal { display: grid; gap: 12px; margin-top: 32px; }
+.form__nota { color: var(--g500); }
+.consent { display: flex; align-items: flex-start; gap: 12px; color: var(--g700); cursor: pointer; }
+.consent input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--p700); cursor: pointer; }
+.consent a { color: var(--p700); text-decoration: underline; text-underline-offset: 2px; }
+.form__enviar { width: 100%; margin-top: 32px; }
+.form__estado { margin-top: 16px; color: #15803d; font-weight: 500; }
+.form__estado:empty { display: none; }
+
+/* ---- Servicios en escritorio (02-12): ruleta (script.js pone .sol--dial desde 1200 de ancho y sin «reducir movimiento»).
+   La sección mide 3 pantallas (medio alto de pantalla por servicio, con pausas al empezar y al terminar) y su escena queda fija: al hacer scroll gira la ruleta de la izquierda, cambia la categoría
+   del centro (las vecinas entran y salen desenfocadas) y la foto de la derecha. Sin JS, o en tablet y celular, siguen las tarjetas.
+   Medidas en px del escritorio de 1440 (en Laptop se reduce todo en proporción) */
+.sol--dial { height: calc(300 * var(--vh, 1vh)); padding: 0; overflow: clip; }
+.sol--dial > .wrap, .sdial { height: 100%; }   /* la escena fija necesita todo el alto de la sección para quedarse quieta */
+.sol--dial .sol__cards { display: none; }
+.sdial__escena { position: sticky; top: 0; display: flex; flex-direction: column; height: calc(100 * var(--vh, 1vh)); padding: 150px 0 48px; }
+.sdial__escena .sol__row { flex: none; }
+.sdial__escena .rul { max-width: 480px; gap: 0; }   /* la bajada empieza donde empieza la foto y tiene su mismo ancho */
+.sdial__escena .rul__chev { display: none; }   /* sin la flecha: el texto queda alineado con el borde de la foto */
+.sdial__cuerpo { position: relative; flex: 1; margin-top: 32px; }
+.sdial__contador { position: absolute; right: 0; top: 0; font: 500 12px/16px var(--mono); letter-spacing: .04em; color: var(--g400); }
+.sdial__contador b { color: var(--white); font-weight: 500; }
+/* Ruleta: círculo de 880 px con el centro fuera de la pantalla; solo se ve su borde derecho, a 230 px del contenido */
+.sdial__rueda { --r: 440px; position: absolute; left: calc(230px - var(--r)); top: 50%; width: 0; height: 0; pointer-events: none; }
+.sdial__aro { position: absolute; left: calc(-1 * var(--r)); top: calc(-1 * var(--r)); width: calc(2 * var(--r)); height: calc(2 * var(--r)); border: 1px solid rgb(255 255 255 / .18); border-radius: 50%; }
+.sdial__giro { position: absolute; left: 0; top: 0; }
+.sdial__marca { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 16px; transform: rotate(var(--a)) translateX(calc(var(--r) - 5px)); transform-origin: 0 50%; }
+.sdial__punto { width: 10px; height: 10px; border: 1px solid rgb(255 255 255 / .35); border-radius: 50%; background: var(--ink); transition: background-color var(--t2) var(--ease), border-color var(--t2) var(--ease), box-shadow var(--t2) var(--ease); }
+.sdial__num { font: 600 20px/1 var(--title); color: var(--g500); transition: color var(--t2) var(--ease), font-size var(--t2) var(--ease); }
+.sdial__marca.is-activa .sdial__punto { border-color: var(--p500); background: var(--p500); box-shadow: 0 0 0 6px rgb(118 56 208 / .25); }
+.sdial__marca.is-activa .sdial__num { font-size: 28px; color: var(--white); }
+/* Categorías: apiladas en el mismo lugar; el script las desplaza, atenúa y desenfoca según el avance */
+.sdial__pasos { position: absolute; left: 330px; top: 50%; width: 440px; }
+.sdial__paso { position: absolute; left: 0; top: 0; width: 100%; will-change: transform, opacity, filter; }
+.sdial__paso .over { color: var(--p100); }
+/* (02-12) Tipografía en la escala del sitio: título del servicio = H2 (40/48), igual que el de la sección y no más grande;
+   números = H4/H3 (20 y 28); servicios = texto (16/26); contador = rótulo (Mono 12) */
+.sdial__titulo { margin-top: 16px; font: 600 40px/48px var(--title); letter-spacing: -.01em; color: var(--white); text-wrap: balance; }   /* balance: dos líneas parejas */
+.sdial__txt { margin-top: 20px; color: var(--g100); }
+.sdial .scard__lista { gap: 10px; margin: 28px 0 0; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / .16); }
+.sdial .scard__lista a { min-height: 28px; font-size: 16px; line-height: 26px; color: var(--white); }
+.sdial .scard__lista a:hover { color: var(--p100); }
+/* Foto de la categoría, en color, con el recorte de cuarto de círculo de las tarjetas; cambia en fundido */
+/* (02-12) Recorte cuadrado (480 × 480): con la esquina al 100 % la curva es un cuarto de círculo exacto; a 560 × 440 se veía como un óvalo.
+   En pantallas muy bajas se achica al alto disponible */
+.sdial__fotos { position: absolute; right: 0; top: 50%; height: min(480px, 100%); aspect-ratio: 1 / 1; transform: translateY(-50%); }
+.sdial__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 100% 0 0 0; will-change: opacity, transform; }
+/* Foto del servicio bajo el cursor: encima de la de la categoría, entra y sale en fundido */
+.sdial__foto--servicio { z-index: 1; opacity: 0; transform: scale(1.03); transition: opacity 450ms var(--ease), transform 600ms var(--ease); }
+.sdial__foto--servicio.is-on { opacity: 1; transform: none; }
+.sdial__ventana { display: contents; }   /* en escritorio no recorta: la rueda se ubica respecto de .sdial__cuerpo */
+
+/* ---- Servicios por debajo de 1200 (02-12): ruleta en arco, como miscstudio.nl en celular (script.js pone .sol--arco).
+   La rueda pasa arriba como un arco horizontal con el número activo al centro; debajo, la foto y el texto del paso.
+   El título de la sección queda fuera de la escena fija; el recorrido lo da .sdial (3 pantallas) ---- */
+.sol--dial.sol--arco { height: auto; padding: var(--pad) 0 0; }
+.sol--arco .sdial { height: calc(300 * var(--vh, 1vh)); margin-top: 8px; }
+.sol--arco .sdial__escena { height: calc(100 * var(--vh, 1vh)); padding: 84px 0 24px; }   /* header de 72 */
+.sol--arco .sdial__cuerpo { display: flex; flex-direction: column; flex: 1; min-height: 0; margin-top: 0; }
+.sol--arco .sdial__contador { display: none; }   /* el arco ya muestra el número */
+.sol--arco .sdial__ventana { display: block; position: relative; flex: none; height: 96px; overflow: hidden;
+  width: calc(100 * var(--vw, 1vw)); margin-left: calc(50% - 50 * var(--vw, 1vw)); }
+.sol--arco .sdial__rueda { --r: 460px; left: 50%; top: calc(var(--r) + 16px); transform: rotate(-90deg); }
+/* el punto queda sobre el arco y el número por dentro, derecho en el centro e inclinado en los costados */
+.sol--arco .sdial__marca { flex-direction: row-reverse; gap: 10px; transform: rotate(var(--a)) translateX(calc(var(--r) + 5px)) translateX(-100%); }
+.sol--arco .sdial__num { display: inline-block; transform: rotate(90deg); font-size: 16px; }
+.sol--arco .sdial__marca.is-activa .sdial__num { font-size: 22px; }
+/* la caja toma el alto que sobra y la foto es el cuadrado más grande que entra (cuarto de círculo exacto), abajo a la derecha, junto al texto */
+.sol--arco .sdial__fotos { position: relative; right: auto; top: auto; transform: none; order: 1; flex: 1 1 0; min-height: 0; height: auto;
+  aspect-ratio: auto; width: 100%; container-type: size; margin-top: 4px; }
+.sol--arco .sdial__foto { inset: 0; margin: auto 0 0 auto; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); }
+.sol--arco .sdial__pasos { position: relative; left: auto; top: auto; width: auto; order: 2; flex: none; display: grid; margin-top: 24px; }
+.sol--arco .sdial__paso { position: relative; grid-area: 1 / 1; }   /* apilados: la caja mide lo que el paso más alto */
+.sol--arco .sdial__titulo { margin-top: 10px; font-size: 28px; line-height: 36px; }
+.sol--arco .sdial__txt { margin-top: 10px; font-size: 16px; line-height: 26px; }
+.sol--arco .sdial .scard__lista, .js .sol--arco .sdial .scard__lista { display: grid; gap: 0; margin: 16px 0 0; padding-top: 8px; }   /* el acordeón de celular la oculta: aquí siempre visible */
+.sol--arco .sdial .scard__lista a { min-height: 40px; }
+@media (max-width: 559px) and (max-height: 720px) { .sol--arco .sdial__txt { display: none; } }   /* celulares bajos: la foto no se achica de más */
+
+/* Tablet (diseño de 768 a escala) */
+@media (min-width: 560px) and (max-width: 1023px) {
+  .sol--arco .sdial__escena { padding-top: 92px; }
+  .sol--arco .sdial__ventana { height: 120px; }
+  .sol--arco .sdial__rueda { --r: 900px; }
+  .sol--arco .sdial__fotos { max-height: 480px; }
+  .sol--arco .sdial__pasos { margin-top: 32px; }
+  .sol--arco .sdial__titulo { font-size: 36px; line-height: 44px; }
+  .sol--arco .sdial__txt { font-size: 18px; line-height: 28px; }
+}
+/* Tablet horizontal: arco arriba; texto y foto lado a lado */
+@media (min-width: 1024px) {
+  .sol--arco .sdial__escena { padding-top: 118px; }
+  .sol--arco .sdial__cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); column-gap: 56px; }
+  .sol--arco .sdial__ventana { grid-column: 1 / -1; height: 120px; }
+  .sol--arco .sdial__rueda { --r: 1200px; }
+  .sol--arco .sdial__pasos { grid-row: 2; grid-column: 1; align-self: center; margin: 0; }
+  .sol--arco .sdial__fotos { grid-row: 2; grid-column: 2; align-self: center; width: 420px; height: min(420px, 100%); margin: 0; }
+  .sol--arco .sdial__titulo { font-size: 40px; line-height: 48px; }
+  .sol--arco .sdial__txt { font-size: 20px; line-height: 32px; }
+}
+
+/* ---- Footer ---- */
+/* ---- B2 Pie de página (Figma 344:1408): panel de vidrio a 16 px de los bordes, dentro del fondo de Contacto ----
+   Columnas a 0 · 224 · 785 · 945 · 1163 de la grilla de 1440; contenido a 114 px arriba y abajo */
+.footer { position: relative; margin: 16px; border-radius: 16px; background: var(--ink); color: var(--g300); padding: 114px 0; }
+/* Con JS, el pie (que va fuera de <main>) sube sobre el final de Contacto, que le reserva su alto (--pie-alto, script.js):
+   así el fondo morado con la cinta queda detrás del vidrio, como en Figma */
+.js .contacto { padding-bottom: calc(var(--pad) + 32px + var(--pie-alto, 636px)); }
+.js .footer { z-index: 1; margin-top: calc(-16px - var(--pie-alto, 636px)); background: rgb(0 0 0 / .5); -webkit-backdrop-filter: blur(50px); backdrop-filter: blur(50px); }
+.footer__cols { display: grid; grid-template-columns: minmax(0, 224fr) minmax(0, 561fr) minmax(0, 160fr) minmax(0, 218fr) minmax(0, 277fr); align-items: start; }
+.footer .h4 { color: var(--white); }
+.footer__sub { display: flex; flex-wrap: wrap; gap: 32px; margin-top: 16px; }
+.footer__grupos { display: grid; gap: 32px; align-content: start; }
+.footer__grupo { display: grid; gap: 8px; font-size: 16px; line-height: 26px; }
+.footer__prod .footer__grupo { margin-top: 16px; }
+.footer__cat { color: var(--white); }
+.footer__emp ul { display: grid; gap: 16px; }
+.footer__contacto .redes { margin-top: 13px; }
+.footer__contacto .datos { gap: 12px; margin-top: 32px; font-size: 16px; line-height: 26px; }
+.footer__contacto .datos span { min-width: 0; overflow-wrap: anywhere; }   /* si aun así no cabe, corta el correo en vez de salirse */
+.footer a { transition: color var(--t1) var(--ease), opacity var(--t1) var(--ease); }
+.footer__grupo a:hover, .footer__bar a:hover, .footer__emp a:hover { color: var(--white); opacity: .8; }
+.footer__bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; margin-top: 64px; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / .16); }
+.footer__legal { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+
+.toast { position: fixed; z-index: 60; left: 50%; bottom: 24px; padding: 12px 20px; border: 1px solid var(--g700); border-radius: 8px; background: var(--ink); color: var(--white); box-shadow: 0 8px 24px rgb(0 0 0 / .24); opacity: 0; transform: translate(-50%, 16px); pointer-events: none; transition: opacity var(--t2) var(--ease), transform var(--t2) var(--ease); }
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---- Entradas ---- */
+.js .rv { opacity: 0; transform: translateY(24px); transition: opacity var(--t3) var(--ease) var(--d, 0ms), transform var(--t3) var(--ease) var(--d, 0ms); }
+.js .rv.is-in { opacity: 1; transform: none; }
+.js .line > span { transform: translateY(110%); transition: transform var(--t3) var(--ease) var(--d, 0ms); }
+.js .hero__sub, .js .hero__btns { opacity: 0; transform: translateY(16px); transition: opacity var(--t3) var(--ease) var(--d, 0ms), transform var(--t3) var(--ease) var(--d, 0ms); }
+.js .is-loaded .line > span, .js .is-loaded .hero__sub, .js .is-loaded .hero__btns { opacity: 1; transform: none; }
+.line:nth-child(2) > span { --d: 120ms; }
+.hero__sub { --d: 300ms; }
+.hero__btns { --d: 420ms; }
+
+/* ---- 900 a 1199 ---- */
+@media (max-width: 1199px) {
+  .hero .display { font-size: 44px; line-height: 48px; }
+  .prod .h1, .contacto .h1 { font-size: 44px; line-height: 52px; }
+  .nos__grid { column-gap: 48px; }
+  .scard__in { padding: 20px 20px 0; }
+  .scard__foto { margin-inline: -20px; }
+  .scard h3 { min-height: 84px; font-size: 18px; line-height: 26px; }
+  .logos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sol__row .h2 { font-size: 32px; line-height: 40px; }
+}
+@media (max-width: 1199px) {
+  /* (01-12) Contacto lleva más ancho: el correo con su ícono mide unos 227 px y a 1024 se salía de la columna (171 px) */
+  .footer__cols { grid-template-columns: minmax(0, 1.7fr) minmax(0, .95fr) minmax(0, 1fr) minmax(0, 1.35fr); gap: 48px 24px; }
+  .footer__logo { grid-column: 1 / -1; }
+  /* (01-12) Con la columna más angosta el formulario crece y el texto, centrado, bajaba hasta la cinta: va arriba, alineado con el formulario */
+  .contacto__grid { align-items: start; }
+}
+
+
+@media (max-width: 1199px) { :root { --fila: 64px; } }  /* la bajada ocupa 2 líneas */
+
+/* ---- Menos de 1024 (tablet y celular): una columna ---- */
+@media (max-width: 1023px) {
+  :root { --pad: 72px; }
+  html { scroll-padding-top: 80px; }
+  .display, .hero .display { font-size: clamp(34px, calc(10.4 * var(--vw, 1vw)), 44px); line-height: 1.1; }
+  .h1, .prod .h1, .contacto .h1 { font-size: 36px; line-height: 44px; }
+  .h2, .sol__row .h2 { font-size: 28px; line-height: 36px; }
+  .h3 { font-size: 22px; line-height: 30px; }
+  .h4 { font-size: 18px; line-height: 26px; }
+  .body-l { font-size: 18px; line-height: 28px; }
+
+  .header.is-fixed { transform: none; }
+  .header__row { height: 72px; padding: 0; justify-content: space-between; }
+  .js .burger { display: grid; place-content: center; gap: 6px; width: 44px; height: 44px; margin-right: -10px; color: var(--white); position: relative; z-index: 1; }
+  .burger span { width: 24px; height: 2px; background: currentColor; transition: transform var(--t2) var(--ease), opacity var(--t1) var(--ease); }
+  .burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+  .header.is-open::before { opacity: 1; }
+  .menu { position: absolute; top: 72px; left: -24px; right: -24px; display: block; margin: 0; padding: 24px; background: var(--ink); max-height: calc(calc(100 * var(--vh, 1vh)) - 72px); overflow-y: auto; }
+  .js .menu { opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity var(--t2) var(--ease), transform var(--t2) var(--ease), visibility 0s var(--t2); }
+  .js .is-open .menu { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .nav { display: block; margin-bottom: 24px; }
+  .nav__link { width: 100%; justify-content: space-between; min-height: 48px; }
+  .drop__panel { position: static; min-width: 0; margin: 0; padding: 0 0 8px 16px; border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  .header.is-fixed .drop__panel { background: none; }
+  .js .drop__panel, html:not(.js) .drop__panel { display: none; }
+  .js [aria-expanded="true"] + .drop__panel { display: block; }
+  .drop__panel a { padding: 10px 0; }
+  .drop__cat { padding: 12px 0 0; }
+  .menu .btn { width: 100%; }
+  html:not(.js) .header { position: static; background: var(--ink); }
+  html:not(.js) .header__row { display: block; height: auto; padding: 20px 0; }
+  html:not(.js) .menu { position: static; padding: 16px 0 0; max-height: none; }
+
+  .hero { display: block; min-height: 0; padding: 104px 0 24px; }
+  .hero::before, .hero::after { content: none; }
+  .hero__grid { display: block; }
+  .line { white-space: normal; }
+  .hero__sub { margin-top: 24px; }
+  .hero__btns { margin-top: 24px; }
+  .sol { padding: var(--pad) 0; }
+  .sol__cards { margin-top: 24px; }
+  .sol__row { display: block; }
+  .rul { align-items: flex-start; margin-top: 12px; }
+  .rul__chev { margin-top: 6px; }
+  .sol__row .h2 { white-space: normal; }
+  .sol__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .scard__in { height: 100%; min-height: 0; padding: 24px 24px 0; }
+  .scard__foto { margin: auto -24px 0; }
+  .scard__lista { margin-bottom: 32px; }
+  .scard h3 { min-height: 0; max-width: none !important; }
+
+  .prod__in { height: auto; padding: var(--pad) 0; }
+  .prod__title { position: static; }
+  .prod__cards { position: static; display: grid; gap: 16px; margin-top: 40px; }
+  .pcard { position: static; width: auto; scroll-margin-top: 0; }
+  .pcinta { display: none; }
+  .cinta { opacity: .6; }
+  .hero__sub::before { margin-bottom: 16px; }
+  .contacto__grid { display: block; }
+  .form { margin-top: 48px; padding: 40px 24px; }
+  .form__campos { grid-template-columns: 1fr; gap: 24px; }
+  .contacto__fondo { opacity: .5; }
+
+  .nos__head { display: block; }
+  .nos__txt { margin-top: 16px; }
+  .nos__grid { display: block; margin-top: 32px; }
+  .nos__der { margin-top: 48px; }
+  .footer { padding: 64px 0; }
+  .footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer__serv { grid-column: 1 / -1; }
+}
+/* ---- Tablet horizontal, 1024 a 1199 (01-12, prueba): la estructura de escritorio a su tamaño, con dos ajustes ---- */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  /* Hero: la bajada alineada con el título; más ancha se metía sobre la cinta y no cerraba con él */
+  .hero__sub { max-width: 420px; text-wrap: pretty; }   /* tres líneas; la más larga termina justo donde el título */
+  /* Título y bajada de Servicios en la misma grilla que las tarjetas: la bajada empieza en el borde de la segunda columna */
+  .sol__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .rul { max-width: none; }
+  /* Servicios en 2 × 2: con cuatro en fila las tarjetas quedaban de 245 px y los servicios se partían */
+  .sol__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .scard__in { min-height: 0; }
+  /* Foto con la proporción de escritorio (324 × 255): así el cuarto de círculo se ve redondo y no estirado */
+  .scard__foto { aspect-ratio: 324 / 255; }
+  /* Productos con la estructura de tablet: título centrado y las tres tarjetas apiladas a todo el ancho, sin el recorrido con la cinta */
+  .prod__in { height: auto; padding: 72px 0; }
+  .prod__title { position: static; }
+  /* Dos tarjetas arriba y la tercera abajo, centrada y del mismo tamaño: a todo el ancho medían 1064 × 709 cada una */
+  .prod__cards { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
+  .pcard { position: static; width: auto; scroll-margin-top: 0; }
+  .pcard--3 { grid-column: 1 / -1; justify-self: center; width: calc(50% - 12px); }
+  .pcinta { display: none; }
+  /* Nosotros con la estructura de tablet: título y texto arriba, video a todo el ancho, misión y visión en dos columnas
+     con divisor y el carrusel de tres valores (script.js). Sin la sección fija de escritorio */
+  .nos__head { display: block; }
+  .nos__txt { max-width: none; margin-top: 16px; }
+  .nos__grid { display: block; margin-top: 34px; }
+  .video { max-width: 720px; margin-inline: auto; }   /* a todo el ancho medía 1064 × 596 y dominaba la sección */
+  .nos__der { margin-top: 64px; }
+  .nos__mv { display: grid; grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr); column-gap: 36px; }
+  .nos__mv .nos__linea { width: 1px; height: auto; margin: 0; border: 0; background: var(--g300); }
+  .nos:not(.nos--fija) .nos__val { margin-top: 64px; }
+  .valores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }   /* sin carrusel (reducir movimiento): 2 × 2 */
+  .nos:not(.nos--fija) .nos__val.es-carrusel { margin: 52px -12px -12px; padding: 12px; overflow: hidden; }
+  .valores--carrusel { display: flex; gap: 26px; will-change: transform; }
+  .valores--carrusel .valor { flex: 0 0 calc((100% - 52px) / 3); }
+  .valor, .valor + .valor { flex-direction: column; justify-content: flex-start; gap: 2px; margin: 0; padding: 10px; border: 0; border-radius: 16px; background: var(--white); box-shadow: 0 0 10.7px rgb(0 0 0 / .07); text-align: center; }
+  .valor__txt { display: grid; gap: 2px; }
+  /* Pie en tres columnas: Servicios ocupa dos (sus grupos lado a lado, de ~290 px: los textos largos caben en una línea)
+     y Contacto la tercera; debajo, Productos y Casos y Clientes / Nosotros */
+  .footer__cols { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 24px; }
+  .footer__logo { grid-column: 1 / -1; }
+  .footer__serv { grid-column: 1 / span 2; grid-row: 2; }
+  .footer__sub { flex-wrap: nowrap; }
+  .footer__sub > .footer__grupos { flex: 1 1 0; }
+  .footer__contacto { grid-column: 3; grid-row: 2; }
+  .footer__prod { grid-column: 1; grid-row: 3; }
+  .footer__emp { grid-column: 2; grid-row: 3; }
+}
+/* ---- Tablet, 560 a 899 (Figma «Inicio · Tablet 768», 369:535, 01-12) ---- */
+.br-t { display: none; }
+@media (min-width: 560px) and (max-width: 1023px) {
+  /* Hero: título grande a 52 px de los bordes (28 dentro del contenido); bajada y botones en una columna de 406 a la derecha.
+     Debajo queda el espacio de la cinta, que cruza hasta Servicios */
+  .hero { padding: 176px 0 498px; }
+  .hero__grid > div { max-width: none; padding-inline: 28px; }
+  .hero .display { font-size: min(72px, calc(9.375 * var(--vw, 1vw))); line-height: 1.056; letter-spacing: -.02em; }
+  .hero__sub, .hero__btns { width: min(406px, 100%); margin-left: auto; }
+  .hero__sub { margin-top: 64px; }
+  .hero__sub::before { margin-bottom: 16px; }
+  .cinta { opacity: 1; }
+
+  /* Servicios: títulos de las tarjetas en dos líneas; tarjetas de 352 × 476 (la foto se recorta abajo si hay tres servicios) */
+  .br-t { display: inline; }
+  .sol { padding-bottom: 24px; }
+  .sol__cards { margin-top: 56px; }
+  .scard__in { aspect-ratio: 352 / 476; height: auto; }
+  .scard__in > * { flex-shrink: 0; }   /* si no cabe, se recorta la foto (como en Figma), no el texto */
+
+  /* Nosotros: misión y visión en dos columnas con divisor; valores en tres tarjetas */
+  .nos__txt { max-width: none; }
+  .nos__grid { margin-top: 34px; }
+  .nos__der { margin-top: 64px; }
+  .nos__mv { display: grid; grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr); column-gap: 36px; }
+  .nos__mv .nos__linea { width: 1px; height: auto; margin: 0; border: 0; background: var(--g300); }
+  .nos:not(.nos--fija) .nos__val { margin-top: 64px; }
+  .valores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }   /* sin carrusel (reducir movimiento): 2 × 2 */
+  .valor, .valor + .valor { flex-direction: column; justify-content: flex-start; gap: 2px; margin: 0; padding: 10px; border: 0; border-radius: 16px; background: var(--white); box-shadow: 0 0 10.7px rgb(0 0 0 / .07); text-align: center; }
+  .valor__txt { display: grid; gap: 2px; }
+  /* (01-12) Carrusel automático (script.js, .valores--carrusel): se ven tres tarjetas y cada 3 s avanza una, en bucle.
+     El margen de 12 px deja ver la sombra de las tarjetas, que el recorte cortaría */
+  .nos:not(.nos--fija) .nos__val.es-carrusel { margin: 52px -12px -12px; padding: 12px; overflow: hidden; }
+  .valores--carrusel { display: flex; gap: 26px; will-change: transform; }
+  .valores--carrusel .valor { flex: 0 0 calc((100% - 52px) / 3); }
+}
+@media (max-width: 559px) {
+  .footer__cols { grid-template-columns: 1fr; }
+  .footer__bar { flex-direction: column; }
+  .form__enviar { margin-top: 48px; }   /* el error del consentimiento ocupa dos líneas en celular y aparece en este espacio */
+  /* (01-12) Enlaces legales con área de toque de 44 px: medían 17 px de alto y quedaban casi pegados al bajar de línea */
+  .footer__legal { gap: 0 32px; margin-top: -10px; }   /* en fila si caben (como en Figma a 425); si no, uno debajo del otro */
+  .footer__legal a { display: flex; align-items: center; min-height: 44px; }
+  .valores { gap: 24px; }
+  .sol__cards { grid-template-columns: 1fr; }
+  .pcard { aspect-ratio: auto; height: 480px; }
+  .pcard--1 .pcard__foto { object-position: 33% 50%; }
+  .pcard__in h3 span { left: 24px; right: 88px; }
+  .pcard__ir { right: 24px; }
+  .logos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* ---- Celular (Figma «Inicio · Móvil 425», 379:8, 01-12). Medidas del frame de 425, escaladas con el ancho ---- */
+  /* Hero: título de 41 en dos líneas; debajo, el espacio de la cinta; luego bajada y botones */
+  .hero { padding-bottom: 104px; }
+  .hero .display { font-size: min(41px, calc(9.647 * var(--vw, 1vw))); line-height: 1.18; letter-spacing: -.0215em; }
+  .hero__sub { margin-top: min(299px, calc(70.35 * var(--vw, 1vw))); }
+  .cinta { opacity: 1; }
+  /* Servicios: acordeón (script.js pone el botón). Filas blancas de 74 con el título y una flecha; al abrir, la lista de servicios */
+  .sol { padding-bottom: 104px; }
+  .sol__cards { margin-top: 64px; }
+  .scard__in, .scard--gris .scard__in { min-height: 0; padding: 0; background: var(--white); }
+  .scard__in:hover { transform: none; }
+  .scard h3 { min-height: 0; }
+  .scard h3 br { display: none; }
+  .scard__toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; padding: 24px; text-align: left; text-transform: uppercase; }
+  .scard__toggle svg { flex: none; stroke-width: 2; transition: transform var(--t2) var(--ease); }
+  .scard.is-abierta .scard__toggle svg { transform: rotate(180deg); }
+  .scard__foto { display: none; }
+  .js .scard__lista { display: none; margin: 0 24px 24px; }
+  .js .scard.is-abierta .scard__lista { display: grid; }
+  /* Valores: carrusel de una tarjeta (327, con sombra de 25) y puntos debajo */
+  .nos:not(.nos--fija) .nos__val.es-carrusel { margin: 39px 0 -25px; padding: 25px; overflow: hidden; }
+  .valores--carrusel { display: flex; gap: 50px; will-change: transform; }
+  .valores--carrusel .valor, .valores--carrusel .valor + .valor { flex: 0 0 100%; flex-direction: column; justify-content: flex-start; gap: 2px; margin: 0; padding: 20px 10px; border: 0; border-radius: 16px; background: var(--white); box-shadow: 0 0 25px rgb(0 0 0 / .1); text-align: center; }
+  .valores--carrusel .valor__txt { display: grid; justify-items: center; gap: 2px; }
+  .valores--carrusel .small { max-width: 230px; }   /* en Figma 165 (solo Puntualidad); a 230 los cuatro textos caben en dos líneas */
+  .valores__puntos { display: flex; justify-content: center; gap: 4px; margin-top: 16px; }
+  .valores__puntos button { position: relative; width: 8px; height: 8px; border-radius: 99px; background: #bfbfbf; transition: width var(--t2) var(--ease), background-color var(--t2) var(--ease); }
+  .valores__puntos button::before { content: ""; position: absolute; inset: -18px -6px; }   /* área de toque de 44 px */
+  .valores__puntos button[aria-current="true"] { width: 32px; background: var(--p700); }
+}
+
+/* ---- Movimiento ---- */
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .js .rv, .js .line > span, .js .hero__sub, .js .hero__btns { opacity: 1; transform: none; }
+  .prod__title { position: static; }
+  .logo-c:hover, .btn:hover, .play:hover, .scard__in:hover, .scard__in:hover img, .pcard__in:hover .pcard__foto, .pcard__in:hover .pcard__ir svg, .scard__lista a:hover svg, .video:hover .video__foto, .btn--line:hover .arrow { transform: none; }
+}
+
+/* ---- Ventanas bajas (laptops): header más arriba ---- */
+@media (min-width: 1024px) and (max-height: 760px) {
+  html:not(.es-laptop) .header__row { height: 88px; padding: 24px 0 16px; }
+  html:not(.es-laptop) .header.is-fixed { transform: translateY(-8px); }
+}
+.es-laptop.es-bajo .header__row { height: 88px; padding: 24px 0 16px; }
+.es-laptop.es-bajo .header.is-fixed { transform: translateY(-8px); }
+
+/* ---- Libro y Hoja de reclamaciones (Figma 358:27 y 361:167, 01-12) ----
+   Fondo lila, logo morado centrado a 40 px, tarjeta blanca de 1440 con radio 32 y halo lila; contenido a 65 px de los bordes */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.rec { background: #f5f1fd; padding: 40px 0; }
+.rec__top { display: flex; justify-content: center; }
+.rec__logo { gap: 14px; color: var(--p700); font-size: 40px; line-height: 48px; }
+/* El ícono del logo es blanco (para fondos oscuros): aquí se usa como máscara y se pinta con el degradado morado */
+.rec__icono { width: 60px; height: 56px; background: linear-gradient(var(--p500) 26.47%, var(--p700)); -webkit-mask: url(assets/logo-icono.png) center / contain no-repeat; mask: url(assets/logo-icono.png) center / contain no-repeat; }
+.rec__card { width: min(1440px, 100% - 48px); margin: 40px auto 0; padding: 65px; border-radius: 32px; background: var(--white); color: var(--ink); box-shadow: 0 0 52.7px rgb(214 199 246 / .75); }
+.rec__titulo { text-align: center; letter-spacing: -.01em; }
+.rec__intro { margin-top: 64px; }
+.rec__tipos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 66px; margin-top: 64px; }
+.rec__tipo { min-height: 392px; padding: 31px; border: 1px solid var(--p700); border-radius: 32px; }
+.rec__tipo .h3 { text-align: center; }
+.rec__tipo-txt { display: grid; gap: 26px; margin-top: 32px; }
+.rec__lista { list-style: disc; padding-left: 24px; }
+.rec__lista--l { padding-left: 30px; margin-bottom: 32px; }
+.rec__importante { margin-top: 64px; }
+.rec__importante .h3 { margin-bottom: 32px; }
+.rec__botones .btn, .rec__acciones .btn { gap: 16px; }
+.rec__botones { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 64px; }
+.chevron { stroke: var(--white); stroke-width: 1.5; }
+/* Botón gris (Cancelar): el mismo botón con el degradado de grises */
+.btn--gris { background: var(--g700); }
+.btn--gris::before { background: linear-gradient(var(--g500), var(--g700)); }
+
+/* Hoja: columna de 744 centrada; 32 px entre campos, 16 entre rótulo y caja, 64 entre bloques */
+.rec__form { display: grid; gap: 64px; max-width: 744px; margin: 64px auto 0; }
+.rec__grupo { display: grid; gap: 32px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.rec__grupo legend:not(.sr-only) { float: left; width: 100%; margin-bottom: 0; padding: 0; }
+.rec__grupo legend + * { clear: both; }
+.rcampo { display: grid; gap: 16px; }
+.rcampo label.h3 { cursor: pointer; }
+.rcampo input:not([type="file"]), .rcampo textarea, .rcampo select { width: 100%; min-height: 54px; margin: 0; padding: 10px; border: 1px solid var(--g700); border-radius: 0; background: var(--white); color: var(--ink); font: 400 20px/32px var(--text); transition: border-color var(--t1) var(--ease), box-shadow var(--t1) var(--ease); }
+.rcampo textarea { display: block; height: 54px; resize: vertical; overflow: hidden; }
+.rcampo input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.rcampo input::-webkit-inner-spin-button, .rcampo input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.rcampo__sel { position: relative; }
+.rcampo select { appearance: none; -webkit-appearance: none; padding-right: 40px; color: var(--g500); cursor: pointer; }
+.rcampo select.is-elegido { color: var(--ink); }
+.rcampo select option { color: var(--ink); }
+.rcampo__caret { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); fill: var(--g500); stroke: none; pointer-events: none; }
+.rcampo input:focus, .rcampo textarea:focus, .rcampo select:focus { outline: none; border-color: var(--p700); box-shadow: inset 0 0 0 1px var(--p700); }
+.rcampo.is-error input, .rcampo.is-error textarea, .rcampo.is-error select { border-color: #b91c1c; box-shadow: inset 0 0 0 1px #b91c1c; }
+.rcampo__file { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 10px; border: 1px solid var(--g700); color: var(--g700); font: 400 20px/32px var(--text); cursor: pointer; transition: border-color var(--t1) var(--ease); }
+.rcampo__file svg { stroke: var(--g700); stroke-width: 1.5; }
+.rcampo__file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rcampo__file:hover { border-color: var(--p700); }
+.rcampo:focus-within .rcampo__file { border-color: var(--p700); box-shadow: inset 0 0 0 1px var(--p700); }
+.rec__detalle { display: grid; }
+.rec__detalle-t { margin-bottom: 32px; font: 600 20px/28px var(--title); }
+.rec__detalle strong { font-family: var(--title); font-weight: 600; }
+.rec__acciones { display: flex; justify-content: space-between; gap: 16px; }
+.rec .form__estado { margin-top: -32px; }
+
+@media (max-width: 1023px) {
+  .rec__card { padding: 48px 32px; }
+  .rec__tipos { grid-template-columns: 1fr; gap: 32px; }
+  .rec__tipo { min-height: 0; }
+}
+@media (max-width: 559px) {
+  .rec { padding: 24px 0; }
+  .rec__logo { font-size: 28px; line-height: 36px; }
+  .rec__icono { width: 43px; height: 40px; }
+  .rec__card { width: calc(100% - 32px); margin-top: 24px; padding: 40px 20px; border-radius: 24px; }
+  .rec__titulo { font-size: 32px; line-height: 40px; }
+  .rec__intro, .rec__tipos, .rec__importante, .rec__botones, .rec__form { margin-top: 40px; }
+  .rec__tipo { padding: 24px 20px; border-radius: 24px; }
+  .rec .h3 { font-size: 22px; line-height: 30px; }
+  .rec .body-l, .rcampo input:not([type="file"]), .rcampo textarea, .rcampo select, .rcampo__file { font-size: 18px; line-height: 28px; }
+  .rec__botones .btn:last-child { flex: 1 1 100%; }
+  .rec__form { gap: 48px; }
+}

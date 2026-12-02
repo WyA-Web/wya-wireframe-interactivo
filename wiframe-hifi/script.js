@@ -1,0 +1,448 @@
+/* Wireframe Hi-Fi · Grupo WYA · sin librerías. La cinta está en cinta.js */
+const CASCADA_MS = 80;    // desfase entre elementos de un grupo
+
+(() => {
+  'use strict';
+  const $ = (s, c = document) => c.querySelector(s);
+  // Escala de Laptop (zoom, script del <head>): las medidas de pantalla se dividen por ella para pasar a px del diseño
+  const Z = () => window.__z || 1;
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const movil = matchMedia('(max-width: 1023px)');   // tablet y celular: menú hamburguesa, una columna
+  const puntero = matchMedia('(hover: hover) and (pointer: fine)');
+
+  /* ---- Header ---- */
+  const header = $('[data-header]');
+  const alBajar = () => header.classList.toggle('is-fixed', scrollY > 40);
+  addEventListener('scroll', alBajar, { passive: true });
+  alBajar();
+
+  /* ---- Desplegables: mouse, clic, teclado y Escape ---- */
+  const drops = $$('[data-drop]').map(el => ({ el, btn: $('button', el), porHover: false, reloj: 0 }));
+  const abrir = (d, v) => { clearTimeout(d.reloj); d.btn.setAttribute('aria-expanded', v); if (!v) d.porHover = false; };
+  const abierto = d => d.btn.getAttribute('aria-expanded') === 'true';
+  const cerrarDrops = menos => drops.forEach(d => d !== menos && abrir(d, false));
+  drops.forEach(d => {
+    d.el.addEventListener('mouseenter', () => {
+      clearTimeout(d.reloj);
+      if (!puntero.matches || movil.matches || abierto(d)) return;
+      cerrarDrops(d); abrir(d, true); d.porHover = true;
+    });
+    d.el.addEventListener('mouseleave', () => {
+      if (d.porHover) d.reloj = setTimeout(() => abrir(d, false), 150);
+    });
+    d.btn.addEventListener('click', () => {
+      if (d.porHover) { d.porHover = false; return; }  // ya lo abrió el mouse: el clic lo deja abierto
+      const v = !abierto(d); cerrarDrops(d); abrir(d, v);
+    });
+    d.el.addEventListener('focusout', e => { if (!movil.matches && e.relatedTarget && !d.el.contains(e.relatedTarget)) abrir(d, false); });
+    $$('a', d.el).forEach(a => a.addEventListener('click', () => abrir(d, false)));
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('[data-drop]')) cerrarDrops(); });
+
+  /* ---- Menú móvil ---- */
+  const burger = $('[data-burger]');
+  const menu = v => {
+    header.classList.toggle('is-open', v);
+    burger.setAttribute('aria-expanded', v);
+    burger.setAttribute('aria-label', v ? 'Cerrar menú' : 'Abrir menú');
+    if (!v) cerrarDrops();
+  };
+  const menuAbierto = () => header.classList.contains('is-open');
+  burger.addEventListener('click', () => menu(!menuAbierto()));
+  $$('[data-menu] a').forEach(a => a.addEventListener('click', () => menu(false)));
+  movil.addEventListener('change', () => menu(false));
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const d = drops.find(abierto);
+    if (d) { const dentro = d.el.contains(document.activeElement); abrir(d, false); if (dentro) d.btn.focus(); }
+    else if (menuAbierto()) { menu(false); burger.focus(); }
+  });
+
+  /* ---- Entradas ---- */
+  $$('.sol__cards, .logos').forEach(g => $$('.rv', g).forEach((el, i) => el.style.setProperty('--d', i * CASCADA_MS + 'ms')));
+  $$('.paso').forEach((el, i) => el.style.setProperty('--d', i * CASCADA_MS * 2 + 'ms'));
+  const rv = $$('.rv');
+  if ('IntersectionObserver' in window) {
+    const alEntrar = (es, io) => es.forEach(e => {
+      if (!e.isIntersecting && e.boundingClientRect.top > 0) return;  // lo que ya quedó arriba también se muestra
+      e.target.classList.add('is-in'); io.unobserve(e.target);
+    });
+    const io = new IntersectionObserver(alEntrar, { threshold: .12 });
+    // Las tarjetas de Soluciones se asoman en la primera pantalla: basta con que se vea un borde
+    const ioAsoma = new IntersectionObserver(alEntrar, { rootMargin: '0px 0px 24px' });
+    rv.forEach(el => (el.matches('.scard') ? ioAsoma : io).observe(el));
+  } else rv.forEach(el => el.classList.add('is-in'));
+  // Si el foco llega a algo que aún no entró, se muestra de inmediato
+  document.addEventListener('focusin', e => { const el = e.target.closest('.rv'); if (el) el.classList.add('is-in'); });
+  requestAnimationFrame(() => requestAnimationFrame(() => $('.portada').classList.add('is-loaded')));
+
+  /* ---- Hero: escala de la composición (--k) ----
+     1 a 1920×1080, como el frame de Figma; baja con el alto de la ventana o el ancho del contenido */
+  const heroIn = $('[data-hero]');
+  if (heroIn) {
+    const hero = heroIn.closest('.hero');
+    const escalar = () => {
+      const k = movil.matches ? 1 : Math.min(1, Math.max(.62, Math.min(innerHeight / Z() / 1080, heroIn.clientWidth / 1440)));
+      hero.style.setProperty('--k', k.toFixed(3));
+    };
+    addEventListener('resize', escalar);
+    escalar();
+  }
+
+  /* ---- Parallax del fondo de Casos ----
+     La imagen va a la mitad de la velocidad del scroll mientras la sección cruza la ventana (parallax clásico).
+     Solo se calcula con la sección en pantalla. Con «reducir movimiento» queda quieta. */
+  const casos = $(".casos");
+  if (casos && !reduce.matches) {
+    let enPantalla = false, pedido = 0;
+    const mover = () => {
+      pedido = 0;
+      const r = casos.getBoundingClientRect();
+      const p = Math.min(1, Math.max(-1, (r.top + r.height / 2 - innerHeight / 2) / (innerHeight / 2 + r.height / 2)));
+      casos.style.setProperty("--py", (-p * (innerHeight + r.height) / 4 / Z()).toFixed(1) + "px");
+    };
+    const pedir = () => { if (enPantalla && !pedido) pedido = requestAnimationFrame(mover); };
+    addEventListener("scroll", pedir, { passive: true });
+    addEventListener("resize", pedir);
+    if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { enPantalla = e.isIntersecting; pedir(); }).observe(casos);
+    else { enPantalla = true; mover(); }
+  }
+
+  /* ---- Nosotros: al hacer scroll, la sección queda fija un tramo y la columna derecha pasa a los valores ----
+     En escritorio y laptop (900 o más) y sin «reducir movimiento». (01-12) Si no cabe entera en la ventana, se fija con su borde
+     de abajo alineado al de la pantalla (antes pasaba a todo apilado y el video quedaba descolgado) */
+  const secNos = $('[data-nos]');
+  if (secNos) {
+    const pin = $('.nos__pin', secNos);
+    const nosFija = matchMedia('(min-width: 1200px)');   // la sección fija con cambio por scroll: solo laptop y escritorio
+    let fija = false, pedido = 0, topFijo = 0;
+    const medirNos = () => {
+      secNos.classList.add('nos--fija');   // se mide con las dos columnas superpuestas, como se ve fija
+      secNos.classList.remove('es-justa');
+      let alto = pin.offsetHeight;
+      const altoV = innerHeight / Z();   // alto de la ventana en px del diseño
+      if (alto > altoV) { secNos.classList.add('es-justa'); alto = pin.offsetHeight; }   // márgenes más chicos si no cabe
+      fija = nosFija.matches && !reduce.matches;
+      topFijo = altoV - alto < -1 ? altoV - alto : 0;   // con 1 px de tolerancia (la escala de Laptop deja fracciones)   // negativo si la sección es más alta que la ventana
+      secNos.style.setProperty('--nos-alto', alto + 'px');
+      secNos.style.setProperty('--nos-top', topFijo + 'px');
+      secNos.classList.toggle('es-alta', topFijo < 0);
+      secNos.classList.toggle('nos--fija', fija);
+      if (!fija) secNos.classList.remove('es-alta', 'es-justa');
+      revisarNos();
+    };
+    const revisarNos = () => {
+      pedido = 0;
+      if (!fija) { poner(false); return; }
+      const r = secNos.getBoundingClientRect(), tramo = secNos.offsetHeight - pin.offsetHeight;
+      const p = tramo > 0 ? (topFijo - r.top / Z()) / tramo : 0;   // 0 al fijarse, 1 al soltarse
+      poner(p > .5);
+    };
+    // Estado visible y switch
+    const botonesNos = [...secNos.querySelectorAll('[data-nos-switch] button')];
+    const poner = v => {
+      secNos.classList.toggle('is-valores', v);
+      botonesNos.forEach((b, i) => b.setAttribute('aria-current', String(i === (v ? 1 : 0))));
+    };
+    // Clic en el switch: lleva al punto del recorrido que muestra ese estado (así el scroll y el switch coinciden)
+    botonesNos.forEach((b, i) => b.addEventListener('click', () => {
+      if (!fija) return;
+      const tramo = secNos.offsetHeight - pin.offsetHeight;
+      const y = secNos.getBoundingClientRect().top + scrollY + (-topFijo + tramo * (i ? .78 : .22)) * Z();
+      scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+    }));
+    addEventListener('scroll', () => { if (!pedido) pedido = requestAnimationFrame(revisarNos); }, { passive: true });
+    addEventListener('resize', medirNos);
+    movil.addEventListener('change', medirNos); nosFija.addEventListener('change', medirNos); reduce.addEventListener('change', medirNos);
+    if (document.fonts) document.fonts.ready.then(medirNos);
+    medirNos();
+  }
+
+  /* ---- Formulario de contacto: valida los obligatorios y muestra el aviso de enviado ----
+     El envío real está pendiente: falta definir a dónde llegan los mensajes */
+  const form = $('[data-form]');
+  if (form) {
+    const estado = $('[data-form-estado]', form);
+    const err = (el, msg) => {
+      const caja = el.closest('.campo'), p = document.getElementById(el.getAttribute('aria-describedby'));
+      if (caja) caja.classList.toggle('is-error', !!msg);
+      if (p) p.textContent = msg || '';
+      el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      return !msg;
+    };
+    const revisar = el => {
+      const v = el.value.trim();
+      if (el.name === 'correo') return err(el, !v ? 'Ingresa tu correo' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? 'Ingresa un correo válido' : '');
+      if (el.name === 'mensaje') return err(el, v ? '' : 'Escribe tu mensaje');
+      if (el.name === 'consentimiento') return err(el, el.checked ? '' : 'Necesitamos tu aceptación para responderte');
+      return true;
+    };
+    const obligatorios = [...form.querySelectorAll('[required]')];
+    obligatorios.forEach(el => el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => { if (el.getAttribute('aria-invalid') === 'true') revisar(el); }));
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      estado.textContent = '';
+      const malos = obligatorios.filter(el => !revisar(el));
+      if (malos.length) { malos[0].focus(); return; }
+      form.reset();
+      estado.textContent = 'Gracias. Recibimos tu consulta y te responderemos en 48 horas.';
+    });
+  }
+
+  /* ---- Pie de página sobre el final de Contacto: la sección reserva el alto del pie (--pie-alto) ---- */
+  const pie = $('.footer');
+  if (pie) new ResizeObserver(() => document.documentElement.style.setProperty('--pie-alto', pie.offsetHeight + 'px')).observe(pie);
+
+  /* ---- Valores (01-12): carrusel automático. Tablet: se ven tres. Celular: una tarjeta, con puntos debajo que muestran
+     cuál se ve y llevan a cada valor. Cada 3 s avanza una con un deslizamiento suave; los valores se repiten al final
+     (copias ocultas para lectores de pantalla) para que el bucle no salte. Se pausa con el cursor, el foco o el dedo
+     encima y fuera de pantalla. Con «reducir movimiento» no hay carrusel ---- */
+  const lista = $('.valores');
+  // Carrusel de tres valores: tablet y tablet horizontal (560 a 1199)
+  const enTablet = matchMedia('(min-width: 560px) and (max-width: 1199px)');
+  const enCelular = matchMedia('(max-width: 559px)');
+  if (lista) {
+    const caja = lista.parentElement, PASO_MS = 3000, DESLIZ_MS = 900;
+    const originales = [...lista.children], N = originales.length;
+    let copias = [], puntos = null, i = 0, reloj = 0, pausa = false, visible = false;
+    const paso = () => { const [a, b] = lista.children; return (b.getBoundingClientRect().left - a.getBoundingClientRect().left) / Z(); };   // en px del diseño
+    const marcar = () => { if (puntos) [...puntos.children].forEach((b, k) => b.setAttribute('aria-current', k === i % N ? 'true' : 'false')); };
+    const mover = anim => {
+      lista.style.transition = anim ? 'transform ' + DESLIZ_MS + 'ms cubic-bezier(.65, 0, .35, 1)' : 'none';
+      lista.style.transform = 'translate3d(' + (-i * paso()) + 'px, 0, 0)';
+      marcar();
+    };
+    const reiniciar = () => { clearInterval(reloj); reloj = setInterval(avanzar, PASO_MS); };
+    function avanzar() { if (pausa || !visible || document.hidden) return; i++; mover(true); }
+    // Al llegar a las copias, vuelve al inicio sin animación: se ve igual, así que no hay salto
+    lista.addEventListener('transitionend', () => { if (i >= N) { i = 0; mover(false); } });
+    const apagar = () => {
+      clearInterval(reloj); copias.forEach(c => c.remove()); copias = [];
+      if (puntos) { puntos.remove(); puntos = null; }
+      lista.classList.remove('valores--carrusel'); caja.classList.remove('es-carrusel'); lista.style.transform = lista.style.transition = '';
+    };
+    const activar = () => {
+      const modo = reduce.matches ? '' : enTablet.matches ? 'tablet' : enCelular.matches ? 'celular' : '';
+      if (caja.dataset.carrusel === modo) return;
+      apagar(); caja.dataset.carrusel = modo;
+      if (!modo) return;
+      copias = originales.map(li => { const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('style'); return c; });
+      lista.append(...copias); lista.classList.add('valores--carrusel'); caja.classList.add('es-carrusel');
+      if (modo === 'celular') {
+        puntos = document.createElement('div'); puntos.className = 'valores__puntos'; puntos.setAttribute('role', 'group'); puntos.setAttribute('aria-label', 'Elegir valor');
+        originales.forEach((li, k) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', li.querySelector('.h3').textContent); b.addEventListener('click', () => { i = k; mover(true); reiniciar(); }); puntos.append(b); });
+        caja.after(puntos);
+      }
+      i = 0; mover(false); reiniciar();
+    };
+    ['mouseenter', 'focusin', 'touchstart'].forEach(e => caja.addEventListener(e, () => { pausa = true; }, { passive: true }));
+    ['mouseleave', 'touchend'].forEach(e => caja.addEventListener(e, () => { pausa = false; }, { passive: true }));
+    caja.addEventListener('focusout', e => { if (!caja.contains(e.relatedTarget)) pausa = false; });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(caja);
+    addEventListener('resize', () => { if (copias.length) mover(false); });
+    [enTablet, enCelular, reduce].forEach(m => m.addEventListener('change', activar));
+    activar();
+  }
+
+  /* ---- Servicios en escritorio (02-12): ruleta. Se arma con el contenido de las tarjetas (título y servicios, con sus
+     enlaces) y las tarjetas se ocultan, así no hay contenido duplicado. Solo desde 1200 de ancho y sin «reducir movimiento» ---- */
+  const solSec = $('#servicios');
+  const enEscritorio = matchMedia('(min-width: 1200px)');
+  const conHover = matchMedia('(hover: hover)');   // el cambio de foto al pasar el cursor, solo con mouse
+  if (solSec) {
+    const GRADOS = 34;   // separación entre números en la ruleta
+    const FRASES = {     // por confirmar con el cliente
+      's-software': 'Sistemas que se adaptan a cómo trabaja tu empresa, desde el diseño hasta la puesta en marcha.',
+      's-datos': 'Ordenamos tus datos para que veas qué pasa en tu operación y decidas con información.',
+      's-ventas': 'Equipo y herramientas para vender más y responder a tus clientes a tiempo.',
+      's-continuidad': 'Comunicaciones y respaldo para que tu operación siga funcionando.'
+    };
+    // Foto de cada servicio al pasar el cursor. PROVISORIAS: se reusan las fotos a color del proyecto hasta tener una por servicio
+    const F = 'assets/img/';
+    const FOTOS_SERVICIO = {
+      'Sistemas multiplataforma': F + 'sol1-color.jpg',
+      'Gestión de proyectos TI': F + 'p2-color.jpg',
+      'Arquitectura empresarial': F + 'p1-color.jpg',
+      'Optimización operacional con IA': F + 'sol2-color.jpg',
+      'Enriquecimiento de bases de datos': F + 'p3-color.jpg',
+      'Asesoría de ventas': F + 'p2-color.jpg',
+      'Central telefónica Vicidial': F + 'sol3-color.jpg',
+      'Continuidad del negocio': F + 'sol4-color.jpg',
+      'Telefonía VoIP': F + 'sol3-color.jpg',
+      'Correo corporativo Zimbra': F + 'sol1-color.jpg'
+    };
+    const wrapSol = $('.wrap', solSec), filaSol = $('.sol__row', solSec);
+    let dial = null, pasos = [], fotos = [], marcas = [], giro = null, contador = null, n = 0, actual = 0, meta = 0, idAnim = 0, activo = -1, capaServicio = null;
+    /* (02-12) Modo: 'rueda' desde 1200 (rueda a la izquierda, como en escritorio) o 'arco' por debajo de 1200 (la rueda pasa arriba
+       como un arco horizontal y debajo van la foto y el texto, como miscstudio.nl en celular). En arco el título de la sección
+       queda fuera de la escena fija y el recorrido lo da .sdial */
+    let modo = null, grados = GRADOS;
+    const caja0 = () => modo === 'arco' ? dial : solSec;   // el elemento cuyo alto da el recorrido
+    // Pausas: al empezar, el primer paso se queda quieto un 5 % del recorrido; al final, el último un 12 %,
+    // así se alcanza a ver antes de que llegue la sección siguiente
+    const PAUSA_INI = .05, PAUSA_FIN = .12;
+    const avance = () => {   // 0 en el primer paso, n − 1 en el último
+      const el = caja0(), r = el.getBoundingClientRect(), z = Z(), recorrido = el.offsetHeight - innerHeight / z;
+      const f = Math.min(1, Math.max(0, -r.top / z / recorrido));
+      return Math.min(1, Math.max(0, (f - PAUSA_INI) / (1 - PAUSA_INI - PAUSA_FIN))) * (n - 1);
+    };
+    const pintar = p => {
+      giro.style.transform = 'rotate(' + (-p * grados) + 'deg)';
+      const act = Math.round(p);
+      pasos.forEach((el, i) => {
+        const d = i - p, ad = Math.abs(d);
+        // (02-12) Movimiento contenido: 90 px de desplazamiento, hasta 8 px de desenfoque; la foto entra con un leve acercamiento
+        // en arco el texto se desliza de lado, siguiendo el giro del arco
+        el.style.transform = modo === 'arco' ? 'translateX(' + (d * 48).toFixed(1) + 'px)' : 'translateY(calc(-50% + ' + (d * 90).toFixed(1) + 'px))';
+        el.style.opacity = Math.max(0, 1 - ad * 1.6).toFixed(3);
+        el.style.filter = ad < .01 ? 'none' : 'blur(' + Math.min(8, ad * 10).toFixed(2) + 'px)';
+        el.style.visibility = ad > .8 ? 'hidden' : 'visible';
+        el.inert = i !== act;
+        fotos[i].style.opacity = Math.max(0, 1 - ad * 1.25).toFixed(3);
+        fotos[i].style.transform = 'scale(' + (1 + Math.min(ad, 1) * .04).toFixed(4) + ')';
+      });
+      if (act !== activo) {
+        activo = act;
+        if (capaServicio) capaServicio.classList.remove('is-on');   // al cambiar de categoría vuelve su foto
+        marcas.forEach((m, i) => m.classList.toggle('is-activa', i === act));
+        contador.innerHTML = '<b>' + String(act + 1).padStart(2, '0') + '</b> / ' + String(n).padStart(2, '0');
+      }
+    };
+    /* (02-12) Por pasos: el recorrido se divide en un tramo por servicio. Dentro de un tramo se ve ese servicio completo y quieto;
+       al cruzar al siguiente, la ruleta gira y la categoría cambia con una transición. Nunca queda a medio camino.
+       La transición dura 0,9 s (más si salta varios servicios) con una curva que arranca y frena despacio */
+    const DURACION = 900, POR_PASO_EXTRA = 250;
+    const suave = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;   // ease-in-out cúbica
+    let desde = 0, t0 = 0, dur = DURACION;
+    const paso = t => {
+      idAnim = 0;
+      const k = Math.min(1, (t - t0) / dur);
+      actual = desde + (meta - desde) * suave(k);
+      if (k < 1) idAnim = requestAnimationFrame(paso); else actual = meta;
+      pintar(actual);
+    };
+    const alScroll = () => {
+      if (!dial) return;
+      const m = Math.round(avance());   // el servicio del tramo donde está el scroll
+      if (m === meta) return;
+      // Si cambia en plena transición, la nueva parte desde donde está la escena: sin saltos
+      desde = actual; meta = m; t0 = performance.now();
+      dur = DURACION + POR_PASO_EXTRA * Math.max(0, Math.abs(meta - desde) - 1);
+      if (!idAnim) idAnim = requestAnimationFrame(paso);
+    };
+    const armar = () => {
+      grados = modo === 'arco' ? 20 : GRADOS;   // en arco los números van más juntos, para que los vecinos asomen en los bordes
+      const tarjetas = $$('.scard', solSec); n = tarjetas.length;
+      dial = document.createElement('div'); dial.className = 'sdial';
+      const escena = document.createElement('div'); escena.className = 'sdial__escena';
+      const cuerpo = document.createElement('div'); cuerpo.className = 'sdial__cuerpo';
+      contador = document.createElement('p'); contador.className = 'sdial__contador'; contador.setAttribute('aria-hidden', 'true');
+      const rueda = document.createElement('div'); rueda.className = 'sdial__rueda'; rueda.setAttribute('aria-hidden', 'true');
+      rueda.innerHTML = '<div class="sdial__aro"></div><div class="sdial__giro"></div>';
+      const ventana = document.createElement('div'); ventana.className = 'sdial__ventana'; ventana.append(rueda);   // en arco recorta el círculo
+      giro = $('.sdial__giro', rueda);
+      const lista = document.createElement('div'); lista.className = 'sdial__pasos';
+      const caja = document.createElement('div'); caja.className = 'sdial__fotos'; caja.setAttribute('aria-hidden', 'true');
+      tarjetas.forEach((t, i) => {
+        const num = String(i + 1).padStart(2, '0');
+        const m = document.createElement('div'); m.className = 'sdial__marca'; m.style.setProperty('--a', i * grados + 'deg');
+        m.innerHTML = '<span class="sdial__punto"></span><span class="sdial__num">' + num + '</span>';
+        giro.append(m);
+        const art = document.createElement('article'); art.className = 'sdial__paso'; art.id = 'sd-' + t.id;
+        const titulo = $('h3', t).textContent.replace(/\s+/g, ' ').trim();
+        art.innerHTML = '<p class="over">Servicio ' + num + '</p><h3 class="sdial__titulo">' + titulo + '</h3><p class="body-l sdial__txt">' + (FRASES[t.id] || '') + '</p>';
+        const ul = $('.scard__lista', t).cloneNode(true); ul.removeAttribute('id'); art.append(ul);
+        lista.append(art);
+        const img = document.createElement('img'); img.className = 'sdial__foto'; img.alt = ''; img.decoding = 'async';
+        img.src = $('.scard__color', t).getAttribute('src'); caja.append(img);
+      });
+      /* (02-12) Foto por servicio: al pasar el cursor (o llegar con el teclado) por un servicio, la foto cambia en fundido por la de
+         ese servicio; al salir de la lista vuelve la de la categoría. Fotos provisorias: se reusan las 7 a color del proyecto */
+      // Dos capas que se alternan: al pasar de un servicio a otro, la nueva foto entra en fundido sobre la anterior
+      const capas = [0, 1].map(() => { const im = document.createElement('img'); im.className = 'sdial__foto sdial__foto--servicio'; im.alt = ''; im.decoding = 'async'; caja.append(im); return im; });
+      const capa = { classList: { remove: () => capas.forEach(c => c.classList.remove('is-on')) } };   // para pintar(): apagar ambas
+      let arriba = -1;
+      lista.querySelectorAll('.scard__lista a').forEach(a => {
+        const src = FOTOS_SERVICIO[a.textContent.trim()]; if (!src) return;
+        new Image().src = src;   // precarga
+        const mostrar = () => {
+          const vis = arriba >= 0 && capas[arriba].classList.contains('is-on') ? capas[arriba] : null;
+          if (vis && vis.getAttribute('src') === src) return;
+          arriba = arriba === 0 ? 1 : 0;
+          const nueva = capas[arriba], vieja = capas[1 - arriba];
+          nueva.src = src; nueva.style.zIndex = 2; vieja.style.zIndex = 1;
+          nueva.classList.remove('is-on'); void nueva.offsetWidth; nueva.classList.add('is-on');
+          if (vis) setTimeout(() => { if (capas[arriba] !== vieja) vieja.classList.remove('is-on'); }, 450);
+        };
+        a.addEventListener('mouseenter', () => { if (conHover.matches) mostrar(); }); a.addEventListener('focus', () => { if (conHover.matches) mostrar(); });
+      });
+      const ocultar = () => capas.forEach(c => c.classList.remove('is-on'));
+      lista.addEventListener('mouseleave', ocultar);
+      lista.addEventListener('focusout', e => { if (!lista.contains(e.relatedTarget)) ocultar(); });
+      cuerpo.append(contador, ventana, lista, caja);
+      if (modo === 'arco') { escena.append(cuerpo); dial.append(escena); filaSol.after(dial); }
+      else { escena.append(filaSol, cuerpo); dial.append(escena); wrapSol.prepend(dial); }
+      pasos = [...lista.children]; fotos = [...caja.children].filter(f => !capas.includes(f)); marcas = [...giro.children]; capaServicio = capa;
+      solSec.classList.add('sol--dial'); solSec.classList.toggle('sol--arco', modo === 'arco');
+      activo = -1; actual = meta = Math.round(avance()); pintar(actual);
+    };
+    const desarmar = () => {
+      cancelAnimationFrame(idAnim); idAnim = 0;
+      wrapSol.prepend(filaSol); dial.remove(); dial = null;
+      solSec.classList.remove('sol--dial', 'sol--arco');
+    };
+    const decidir = () => {
+      const m = reduce.matches ? null : enEscritorio.matches ? 'rueda' : 'arco';
+      if (m === modo && (dial || !m)) { if (dial) alScroll(); return; }
+      if (dial) desarmar();
+      modo = m; if (m) armar();
+      if (dial) alScroll();
+    };
+    // Enlaces a una categoría (#s-software, del menú y del pie): con la ruleta, llevan al punto del recorrido que la muestra
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="#s-"]'); if (!a || !dial) return;
+      const i = $$('.scard', solSec).findIndex(t => '#' + t.id === a.getAttribute('href')); if (i < 0) return;
+      e.preventDefault();
+      const el = caja0(), z = Z(), recorrido = el.offsetHeight - innerHeight / z;
+      const f = PAUSA_INI + (n > 1 ? i / (n - 1) : 0) * (1 - PAUSA_INI - PAUSA_FIN);   // el punto del recorrido donde ese paso queda centrado
+      scrollTo({ top: el.getBoundingClientRect().top + scrollY + recorrido * f * z + 2, behavior: 'smooth' });
+    });
+    addEventListener('scroll', alScroll, { passive: true });
+    addEventListener('resize', alScroll);
+    enEscritorio.addEventListener('change', decidir); reduce.addEventListener('change', decidir);
+    decidir();
+  }
+
+  /* ---- Servicios en celular (01-12): acordeón. El título de cada tarjeta pasa a ser un botón con una flecha;
+     al tocarlo se despliega la lista de servicios. En tablet y escritorio el título vuelve a ser texto ---- */
+  const tarjetas = $$('.scard');
+  const flecha = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const acordeon = () => {
+    tarjetas.forEach(t => {
+      const h = $('h3', t), ul = $('.scard__lista', t), btn = $('.scard__toggle', h);
+      if (enCelular.matches && !btn) {
+        ul.id = ul.id || t.id + '-lista';
+        h.innerHTML = '<button class="scard__toggle" type="button" aria-expanded="false" aria-controls="' + ul.id + '"><span>' + h.innerHTML + '</span>' + flecha + '</button>';
+        $('.scard__toggle', h).addEventListener('click', e => { const ab = t.classList.toggle('is-abierta'); e.currentTarget.setAttribute('aria-expanded', ab); });
+      } else if (!enCelular.matches && btn) {
+        h.innerHTML = $('span', btn).innerHTML; t.classList.remove('is-abierta');
+      }
+    });
+  };
+  enCelular.addEventListener('change', acordeon);
+  acordeon();
+
+  /* ---- Video y destinos por definir ---- */
+  const msg = $('[data-video-msg]');
+  $('[data-play]').addEventListener('click', () => { msg.textContent = 'Video por definir'; msg.classList.add('is-on'); });
+  const toast = $('[data-toast]');
+  let relojToast = 0;
+  $$('[data-pendiente]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    toast.textContent = 'Enlace por definir'; toast.classList.add('is-on');
+    clearTimeout(relojToast); relojToast = setTimeout(() => toast.classList.remove('is-on'), 2400);
+  }));
+
+  window.__wyaListo = true;
+})();

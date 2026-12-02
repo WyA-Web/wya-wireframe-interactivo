@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Libro de reclamaciones · Grupo WYA</title>
+  <link rel="icon" href="assets/logo-icono.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@600&family=Geist+Mono:wght@500&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<!-- LIBRO DE RECLAMACIONES (Figma 358:27, 01-12): logo arriba, tarjeta blanca de 1440 sobre lila, enlazada desde la barra legal del pie -->
+<body class="rec">
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="rec__top">
+    <a class="logo rec__logo" href="index.html" aria-label="Grupo WYA, inicio">
+      <span class="rec__icono" aria-hidden="true"></span>
+      <span>Grupo WYA</span>
+    </a>
+  </header>
+
+  <main class="rec__card" id="contenido" tabindex="-1">
+    <h1 class="h2 rec__titulo">Libro de reclamaciones</h1>
+    <div class="body-l rec__intro">
+      <p>Bienvenido(a) al Libro de reclamaciones de WYA Soluciones Integrales S.A.C.</p>
+      <p>De conformidad con lo dispuesto por la Ley N.° 29571 - Código de Protección y Defensa del Consumidor y las normas vigentes sobre el Libro de Reclamaciones, ponemos a su disposición este formulario para registrar cualquier reclamo o queja relacionada con nuestros productos o servicios.</p>
+    </div>
+
+    <div class="rec__tipos">
+      <section class="rec__tipo" aria-labelledby="t-reclamo">
+        <h2 class="h3" id="t-reclamo">¿Qué es un reclamo?</h2>
+        <div class="rec__tipo-txt">
+          <p>Es la manifestación mediante la cual usted expresa su disconformidad respecto a un producto o servicio brindado por la empresa:</p>
+          <p>Ejemplos:</p>
+          <ul class="rec__lista">
+            <li>Cobro indebido o incorrecto.</li>
+            <li>Problemas con el acceso a una plataforma o sistema.</li>
+            <li>Incumplimiento de las condiciones contratadas.</li>
+            <li>Errores en la información proporcionada.</li>
+            <li>Falta de entrega del servicio ofrecido.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="rec__tipo" aria-labelledby="t-queja">
+        <h2 class="h3" id="t-queja">¿Qué es una Queja?</h2>
+        <div class="rec__tipo-txt">
+          <p>Es la manifestación de malestar o descontento respecto a la atención recibida por parte de la empresa, sin estar necesariamente relacionada con el producto o servicio contratado</p>
+          <p>Ejemplos:</p>
+          <ul class="rec__lista">
+            <li>Demoras en la atención.</li>
+            <li>Falta de respuesta a consultas.</li>
+            <li>Trato inadecuado del personal.</li>
+            <li>Problemas en los canales de comunicación.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section class="rec__importante" aria-labelledby="t-importante">
+      <h2 class="h3" id="t-importante">Importante</h2>
+      <div class="body-l">
+        <ul class="rec__lista rec__lista--l">
+          <li>El registro de un reclamo o queja no impide que usted pueda recurrir posteriormente a otras vías de solución de controversias previstas por la ley.</li>
+          <li>La formulación de un reclamo o queja no constituye una denuncia ante las autoridades competentes.</li>
+          <li>WYA Soluciones Integrales S.A.C. atenderá y responderá su reclamo o queja dentro de los plazos establecidos por la normativa vigente.</li>
+          <li>La información proporcionada será utilizada exclusivamente para la atención y seguimiento de su reclamo o queja.</li>
+        </ul>
+        <p>Por favor, complete todos los campos solicitados para una adecuada atención de su solicitud.</p>
+      </div>
+    </section>
+
+    <div class="rec__botones">
+      <!-- Atrás (01-12): siempre lleva al inicio -->
+      <a class="btn btn--m btn--gris" href="index.html">
+        <svg class="chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M7.5 2l-4 4 4 4"/></svg>
+        Atrás
+      </a>
+      <a class="btn btn--m" href="hoja-reclamaciones.html">Presentar una queja o reclamo
+        <svg class="chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M4.5 2l4 4-4 4"/></svg>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

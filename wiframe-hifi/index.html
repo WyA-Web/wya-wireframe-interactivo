@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Grupo WYA · Wireframe Hi-Fi · Inicio</title>
+  <link rel="icon" href="assets/logo-icono.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@600&family=Geist+Mono:wght@500&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    /* Los estados ocultos solo existen con la clase js. Si script.js no arranca, se retira. */
+    document.documentElement.classList.add('js');
+    setTimeout(function () { if (!window.__wyaListo) document.documentElement.classList.remove('js'); }, 3000);
+    /* Escalas (01-12). Tablet, 560 a 1023: se ve el diseño de 768 en proporción (zoom = ancho / 768).
+       Laptop, 1200 a 1439: se ve el escritorio de 1440 reducido en proporción (zoom = ancho / 1440).
+       --vw, --vh y --svh dan a las unidades de pantalla su valor en px de 1440, así el hero ocupa la pantalla entera.
+       window.__z es la escala: script.js y cinta.js la usan para pasar medidas de pantalla a px del diseño */
+    (function () {
+      var h = document.documentElement;
+      function escalar() {
+        var w = h.clientWidth, antes = window.__z;
+        // El rango se elige con el ancho de la ventana (como las media queries del CSS); la escala, con el ancho sin la barra de scroll
+        var v = innerWidth, base = v >= 560 && v < 1024 ? 768 : v >= 1200 && v < 1440 ? 1440 : 0;
+        if (base) {
+          var k = w / base, alto = innerHeight / k;
+          h.style.zoom = k; window.__z = k;
+          h.style.setProperty('--vw', base / 100 + 'px'); h.style.setProperty('--vh', alto / 100 + 'px'); h.style.setProperty('--svh', alto / 100 + 'px');
+          h.classList.toggle('es-laptop', base === 1440); h.classList.toggle('es-tablet', base === 768);
+          h.classList.toggle('es-bajo', base === 1440 && alto <= 760);
+        } else if (window.__z !== 1) {
+          h.style.zoom = ''; window.__z = 1;
+          ['--vw', '--vh', '--svh'].forEach(function (p) { h.style.removeProperty(p); });
+          h.classList.remove('es-laptop', 'es-tablet', 'es-bajo');
+        }
+        // Si la escala cambió después de cargar (al aparecer la barra de scroll), las secciones se vuelven a medir
+        if (antes && antes !== window.__z) dispatchEvent(new Event('resize'));
+      }
+      window.__z = 0; escalar();
+      addEventListener('resize', escalar);
+      document.addEventListener('DOMContentLoaded', escalar);   // ya con la barra de scroll
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+
+  <!-- HEADER (135:2432) -->
+  <header class="header" data-header>
+    <div class="wrap header__row">
+      <a class="logo" href="#inicio" aria-label="Grupo WYA, inicio">
+        <img src="assets/logo-icono.png" width="32" height="30" alt="">
+        <span>Grupo WYA</span>
+      </a>
+
+      <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú" data-burger>
+        <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+      </button>
+
+      <div class="menu" id="menu" data-menu>
+        <nav class="nav" aria-label="Principal">
+          <div class="drop" data-drop>
+            <button class="nav__link" type="button" aria-expanded="false" aria-controls="sub-servicios">Servicios
+              <svg class="chev" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <!-- Los 11 servicios, agrupados en 4 categorías. Cada servicio llevará a su página (por definir) -->
+            <div class="drop__panel drop__panel--serv" id="sub-servicios">
+              <div class="drop__grupo"><p class="drop__cat" id="dc-software">Software a medida</p><ul aria-labelledby="dc-software"><li><a href="#s-software">Sistemas multiplataforma</a></li><li><a href="#s-software">Gestión de proyectos TI</a></li><li><a href="#s-software">Arquitectura empresarial</a></li></ul></div>
+              <div class="drop__grupo"><p class="drop__cat" id="dc-datos">Business Intelligence</p><ul aria-labelledby="dc-datos"><li><a href="#s-datos">Optimización operacional con IA</a></li><li><a href="#s-datos">Enriquecimiento de bases de datos</a></li></ul></div>
+              <div class="drop__grupo"><p class="drop__cat" id="dc-ventas">Ventas y Atención al Cliente</p><ul aria-labelledby="dc-ventas"><li><a href="#s-ventas">Asesoría de ventas</a></li><li><a href="#s-ventas">Central telefónica Vicidial</a></li></ul></div>
+              <div class="drop__grupo"><p class="drop__cat" id="dc-continuidad">Continuidad y Conectividad</p><ul aria-labelledby="dc-continuidad"><li><a href="#s-continuidad">Continuidad del negocio</a></li><li><a href="#s-continuidad">Telefonía VoIP</a></li><li><a href="#s-continuidad">Correo corporativo Zimbra</a></li></ul></div>
+            </div>
+          </div>
+          <div class="drop" data-drop>
+            <button class="nav__link" type="button" aria-expanded="false" aria-controls="sub-productos">Productos
+              <svg class="chev" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <ul class="drop__panel" id="sub-productos">
+              <li><a href="#p-datascan">Datascan</a></li>
+              <li><a href="#p-comercial">WYA Comercial</a></li>
+              <li><a href="#p-pedidos">WYA Pedidos y Punto de Venta</a></li>
+            </ul>
+          </div>
+          <a class="nav__link" href="#casos">Casos y Clientes</a>
+          <a class="nav__link" href="#nosotros">Nosotros</a>
+          <a class="nav__link" href="#contacto">Contacto</a>
+        </nav>
+        <a class="btn btn--m" href="#contacto">Conversemos
+          <svg class="arrow" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1.5 6h9M6.5 2l4 4-4 4"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido" tabindex="-1">
+
+    <!-- 1.1 HERO (135:2430). La cinta (146:2249 y 149:8269) y las franjas de vidrio (148:7655 a 148:7659)
+         se dibujan en un canvas que cubre el hero y el inicio de Servicios: ver cinta.js.
+         Un solo slide (135:2430): el slide 2 y el switch se quitaron el 30-11. Desde el 30-11 el hero ocupa la pantalla completa
+         y el texto va en una columna: título, línea, subtítulo y botones, centrados en la vertical (título en y 362) -->
+    <div class="portada">
+    <canvas class="cinta" data-cinta aria-hidden="true"></canvas>
+    <section class="hero" id="inicio" aria-labelledby="t-hero">
+      <div class="wrap hero__slides" data-hero>
+        <div id="slide-1">
+          <div class="hero__grid">
+            <div>
+              <h1 class="display" id="t-hero"><span class="line"><span>Tecnología que </span></span><span class="line"><span>ordena tu operación</span></span></h1>
+              <p class="body-l hero__sub">Software a medida, datos, ventas y continuidad del negocio para empresas en Perú, con un solo equipo de principio a fin.</p>
+              <div class="btns hero__btns">
+                <a class="btn btn--p" href="#contacto">Conversemos</a>
+                <a class="btn btn--line" href="#servicios">Ver servicios</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.2 SERVICIOS (Frame 36, 299:204, dentro del frame del hero 135:2430 desde y 1080): sección completa debajo del hero,
+         sobre el mismo fondo y bajo la cinta y el vidrio. Ya no se asoma en el primer pantallazo.
+         Cada tarjeta es una categoría con sus servicios -->
+    <section class="sol" id="servicios" aria-labelledby="t-sol">
+      <div class="wrap">
+        <div class="sol__row">
+          <!-- Título a la izquierda y bajada a la derecha (135:2525, 135:2460).
+               Los 5 problemas de la antigua ruleta pasan a la página Servicios (2.0.2) -->
+          <h2 class="h2" id="t-sol">Lo que resolvemos por ti</h2>
+          <p class="rul body-l"><svg class="rul__chev" viewBox="0 0 10 17" width="10" height="17" aria-hidden="true"><path d="M1.2 1.2 8.8 8.5l-7.6 7.3"/></svg><span>Vender, atender, operar y decidir: te ayudamos en cada paso con sistemas que ya funcionan.</span></p>
+        </div>
+
+        <ul class="sol__cards">
+          <li id="s-software" class="scard rv"><div class="scard__in"><h3 class="h4" style="max-width:160px">Software<br class="br-t"> a medida</h3><ul class="scard__lista" aria-label="Servicios de Software a medida"><li><a href="#" data-pendiente>Sistemas multiplataforma<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg></a></li><li><a href="#" data-pendiente>Gestión de proyectos TI<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg></a></li><li><a href="#" data-pendiente>Arquitectura empresarial<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg></a></li></ul><div class="scard__foto"><img src="assets/img/sol1.jpg" width="648" height="650" alt=""><img class="scard__color" src="assets/img/sol1-color.jpg" width="648" height="650" alt="" loading="lazy"></div></div></li>
+          <li id="s-datos" class="scard rv"><div class="scard__in"><h3 class="h4">Business <br>Intelligence</h3><ul class="scard__lista" aria-label="Servicios de Business Intelligence"><li><a href="#" data-pendiente>Optimización operacional con IA<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg></a></li><li><a href="#" data-pendiente>Enriquecimiento de bases de datos<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg></a></li></ul><div class="scard__foto"><img src="assets/img/sol2.jpg" width="648" height="650" alt=""><img class="scard__color" src="assets/img/sol2-color.jpg" width="648" height="650" alt="" loading="lazy"></div></div></li>
+          <li id="s-ventas" class="scard scard--gris rv"><div class="scard__in"><h3 class="h4">Ventas y Atención<br class="br-t"> al Cliente</h3><ul class="scard__lista" aria-label="Servicios de Ventas y Atención al Cliente"><li><a href="#" data-pendiente>Asesoría de ventas<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg></a></li><li><a href="#" data-pendiente>Central telefónica Vicidial<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg></a></li></ul><div class="scard__foto"><img src="assets/img/sol3.jpg" width="648" height="650" alt=""><img class="scard__color" src="assets/img/sol3-color.jpg" width="648" height="650" alt="" loading="lazy"></div></div></li>
+          <li id="s-continuidad" class="scard rv"><div class="scard__in"><h3 class="h4">Continuidad y<br class="br-t"> Conectividad</h3><ul class="scard__lista" aria-label="Servicios de Continuidad y Conectividad"><li><a href="#" data-pendiente>Continuidad del negocio<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg></a></li><li><a href="#" data-pendiente>Telefonía VoIP<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg></a></li><li><a href="#" data-pendiente>Correo corporativo Zimbra<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7"/></svg></a></li></ul><div class="scard__foto"><img src="assets/img/sol4.jpg" width="648" height="650" alt=""><img class="scard__color" src="assets/img/sol4-color.jpg" width="648" height="650" alt="" loading="lazy"></div></div></li>
+        </ul>
+      </div>
+    </section>
+    </div>
+
+    <!-- 1.3 PRODUCTOS (135:2560) · BLOQUE AISLADO
+         Mecánica por confirmar: título fijo al centro y tarjetas que pasan por encima.
+         Para cambiar el bloque, editar solo esta parte y la sección PRODUCTOS de styles.css. -->
+    <section class="prod" id="productos" aria-labelledby="t-prod">
+      <div class="wrap prod__in">
+        <h2 class="h1 prod__title" id="t-prod">Plataformas listas para<br>implementar</h2>
+        <!-- Cintas entre tarjetas: salen de una y entran en la siguiente al bajar (cinta.js) -->
+        <canvas class="pcinta" data-pcinta="0" aria-hidden="true"></canvas>
+        <canvas class="pcinta" data-pcinta="1" aria-hidden="true"></canvas>
+        <canvas class="pcinta" data-pcinta="2" aria-hidden="true"></canvas>
+        <ul class="prod__cards">
+          <li class="pcard pcard--1" id="p-datascan"><article class="pcard__in rv">
+            <img class="pcard__foto" src="assets/img/p1.jpg" width="1324" height="882" alt="" loading="lazy">
+            <img class="pcard__foto pcard__color" src="assets/img/p1-color.jpg" width="1324" height="882" alt="" loading="lazy">
+            <h3 class="h3"><a href="#" data-pendiente><span>Datascan</span></a></h3>
+            <span class="pcard__ir" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 7h10v10M7 17 17 7"/></svg></span>
+          </article></li>
+          <li class="pcard pcard--2" id="p-comercial"><article class="pcard__in rv">
+            <img class="pcard__foto" src="assets/img/p2.jpg" width="1324" height="882" alt="" loading="lazy">
+            <img class="pcard__foto pcard__color" src="assets/img/p2-color.jpg" width="1324" height="882" alt="" loading="lazy">
+            <h3 class="h3"><a href="#" data-pendiente><span>WYA Comercial</span></a></h3>
+            <span class="pcard__ir" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 7h10v10M7 17 17 7"/></svg></span>
+          </article></li>
+          <li class="pcard pcard--3" id="p-pedidos"><article class="pcard__in rv">
+            <img class="pcard__foto" src="assets/img/p3.jpg" width="1324" height="882" alt="" loading="lazy">
+            <img class="pcard__foto pcard__color" src="assets/img/p3-color.jpg" width="1324" height="882" alt="" loading="lazy">
+            <h3 class="h3"><a href="#" data-pendiente><span>WYA Pedidos y Punto de Venta</span></a></h3>
+            <span class="pcard__ir" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 7h10v10M7 17 17 7"/></svg></span>
+          </article></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 1.4 CASOS (135:2670). Fondo: foto en blanco y negro al 25 % sobre lila (163:24). Logos a color en cajas blancas.
+         Título cambiado el 30-11 (antes «Resultados en empresas reales»: prometía resultados que la franja no muestra).
+         Tamaños con compensación óptica (30-11): misma área visual según la proporción de cada logo, un poco más
+         para los finos (American Industries) y un poco menos para los macizos (Almpes, OYM) -->
+    <section class="casos" id="casos" aria-labelledby="t-casos">
+      <div class="wrap">
+        <h2 class="h2 rv" id="t-casos">Empresas que trabajan con nosotros</h2>
+        <ul class="logos" aria-label="Clientes">
+          <li class="logo-c rv"><img src="assets/logos/american-industries.png" width="92" height="88" alt="American Industries" loading="lazy"></li>
+          <li class="logo-c rv"><img src="assets/logos/certicom.png" width="110" height="64" alt="Certicom" loading="lazy"></li>
+          <li class="logo-c rv"><img src="assets/logos/a365.png" width="108" height="70" alt="A365" loading="lazy"></li>
+          <li class="logo-c rv"><img src="assets/logos/alices-corporacion-pc.png" width="159" height="41" alt="Alice's · Corporación PC" loading="lazy"></li>
+          <li class="logo-c rv"><img src="assets/logos/oym-servicios-comerciales.png" width="155" height="40" alt="OYM Servicios Comerciales" loading="lazy"></li>
+          <li class="logo-c rv"><img src="assets/logos/almpes-contact-center.png" width="154" height="38" alt="Almpes Contact Center" loading="lazy"></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 1.5 NOSOTROS (135:2651). Video por definir: la foto es provisional -->
+    <!-- 1.5 NOSOTROS (Figma 306:370, 30-11): título y texto arriba, video a la izquierda y, a la derecha, Misión y Visión
+         (íconos Ruta y Brújula de Lucide). Al hacer scroll la sección queda fija un tramo y solo la columna derecha pasa,
+         con un fundido suave, a los valores con ícono (311:577); el switch de abajo marca el estado. En celular, ventanas bajas o «reducir movimiento»: todo apilado -->
+    <section class="nos" id="nosotros" aria-labelledby="t-nos" data-nos>
+      <div class="nos__pin">
+        <canvas class="nos__fondo" data-manchas-nos aria-hidden="true"></canvas>   <!-- manchas lilas (Figma 358:84 y 358:85), cinta.js -->
+        <div class="wrap">
+          <div class="nos__head">
+            <h2 class="h2 nos__titulo rv" id="t-nos">Somos tu socio tecnológico</h2>
+            <p class="body-l nos__txt rv">Desde 2023 trabajamos con empresas peruanas para que vendan más y decidan con datos.</p>
+          </div>
+          <div class="nos__grid">
+            <div class="video rv">
+              <img class="video__foto" src="assets/img/nos.jpg" width="1368" height="840" alt="" loading="lazy">
+              <button class="play" type="button" aria-label="Reproducir video" data-play>
+                <span class="play__ring" aria-hidden="true"></span>
+                <svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true"><circle cx="48" cy="48" r="48"/><path d="M35 32l32 16-32 16z"/></svg>
+              </button>
+              <p class="video__msg" role="status" data-video-msg></p>
+            </div>
+            <div class="nos__der">
+              <div class="nos__estado nos__mv" id="nos-mv" data-estado="mv">
+                <div class="nos__bloque"><svg class="nos__ico" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M15 8.33h14.17a5.83 5.83 0 0 1 0 11.67H10.83a5.83 5.83 0 0 0 0 11.67H25"/><circle cx="30" cy="31.67" r="5"/><circle cx="10" cy="8.33" r="5"/></svg><h3 class="h3">Misión</h3><p class="body-l">Ordenar la operación de cada empresa con tecnología a su medida, y medirla en resultados concretos.</p></div>
+                <hr class="nos__linea">
+                <div class="nos__bloque"><svg class="nos__ico" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="16.67"/><path d="m27.07 12.93-3.01 9.02a3.33 3.33 0 0 1-2.11 2.11l-9.02 3.01 3.01-9.02a3.33 3.33 0 0 1 2.11-2.11z"/></svg><h3 class="h3">Visión</h3><p class="body-l">Ser el socio tecnológico al que las empresas peruanas recurren para vender más y decidir con datos.</p></div>
+              </div>
+              <div class="nos__estado nos__val" id="nos-valores" data-estado="val">
+                <h3 class="oculto">Nuestros valores</h3>
+                <ul class="valores">
+                  <li class="valor" style="--i:0"><svg class="nos__ico" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M16.67 3.33h6.66"/><path d="m20 23.33 5-5"/><circle cx="20" cy="23.33" r="13.33"/></svg><span class="valor__txt"><span class="h3">Puntualidad</span><span class="small">Cumplimos los plazos que acordamos contigo.</span></span></li>
+                  <li class="valor" style="--i:1"><svg class="nos__ico" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M21.38 3.63a3.33 3.33 0 0 0-2.76 0L4.33 10.13a1.67 1.67 0 0 0 0 3.05l14.3 6.52a3.33 3.33 0 0 0 2.77 0l14.3-6.5a1.67 1.67 0 0 0 0-3.05z"/><path d="M3.33 20a1.67 1.67 0 0 0 .97 1.52l14.33 6.51a3.33 3.33 0 0 0 2.75 0l14.3-6.5a1.67 1.67 0 0 0 .99-1.53"/><path d="M3.33 28.33a1.67 1.67 0 0 0 .97 1.52l14.33 6.52a3.33 3.33 0 0 0 2.75 0l14.3-6.5a1.67 1.67 0 0 0 .99-1.54"/></svg><span class="valor__txt"><span class="h3">Experiencia</span><span class="small">Aplicamos lo que ya funcionó en proyectos anteriores.</span></span></li>
+                  <li class="valor" style="--i:2"><svg class="nos__ico" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M17.5 5 13.33 15 20 36.67 26.67 15 22.5 5"/><path d="M28.33 5a3.33 3.33 0 0 1 2.67 1.33L36 13a3.33 3.33 0 0 1 .02 3.97L22.7 35.28a3.33 3.33 0 0 1-5.41 0L3.98 16.97A3.33 3.33 0 0 1 4 13l5-6.66A3.33 3.33 0 0 1 11.67 5z"/><path d="M3.33 15h33.34"/></svg><span class="valor__txt"><span class="h3">Calidad</span><span class="small">Revisamos cada entrega antes de que llegue a tu equipo.</span></span></li>
+                  <li class="valor" style="--i:3"><svg class="nos__ico" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M33.33 21.67c0 8.33-5.83 12.5-12.76 14.91a1.67 1.67 0 0 1-1.12-.01C12.5 34.17 6.67 30 6.67 21.67V10a1.67 1.67 0 0 1 1.66-1.67c3.34 0 7.5-2 10.4-4.53a1.95 1.95 0 0 1 2.54 0c2.92 2.55 7.06 4.53 10.4 4.53A1.67 1.67 0 0 1 33.33 10z"/><path d="m15 20 3.33 3.33L25 16.67"/></svg><span class="valor__txt"><span class="h3">Confidencialidad</span><span class="small">Cuidamos tu información como si fuera nuestra.</span></span></li>
+                </ul>
+              </div>
+              <!-- Switch (311:575 / 311:607): píldora morada = estado activo, punto gris = el otro. Refleja el scroll y lleva al punto del recorrido -->
+              <div class="nos__switch" role="group" aria-label="Elegir contenido" data-nos-switch>
+                <button type="button" aria-controls="nos-mv" aria-current="true" aria-label="Misión y visión"></button>
+                <button type="button" aria-controls="nos-valores" aria-current="false" aria-label="Nuestros valores"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1.6 CONTACTO (Figma 135:2529, 30-11): reemplaza al llamado final. Fondo morado con manchas lilas y la cinta clara
+         (cinta.js). Izquierda: título, texto y recuadro de vidrio con redes y datos directos. Derecha: formulario.
+         Las cuentas de redes y el destino de los mensajes están por confirmar -->
+    <section class="contacto" id="contacto" aria-labelledby="t-contacto">
+      <canvas class="contacto__fondo" data-cinta-contacto aria-hidden="true"></canvas>
+      <div class="wrap contacto__grid">
+        <div class="contacto__izq">
+          <h2 class="h1 rv" id="t-contacto">Contacto</h2>
+          <p class="body-l contacto__txt rv">Cuéntanos qué necesitas y te respondemos en 48 horas con una propuesta concreta.</p>
+          <div class="contacto__vidrio rv">
+            <h3 class="h3">Síguenos</h3>
+            <ul class="redes" aria-label="Redes sociales">
+              <!-- (02-12) Enlazadas: Facebook /grupowyasoficial (/grupowyaoficial no está disponible), Instagram @grupowya, WhatsApp al 993 650 511. Confirmar cuentas -->
+              <li><a class="red" href="https://www.facebook.com/grupowyasoficial" target="_blank" rel="noopener" aria-label="Facebook (se abre en otra pestaña)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a></li>
+              <li><a class="red" href="https://www.instagram.com/grupowya/" target="_blank" rel="noopener" aria-label="Instagram (se abre en otra pestaña)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a></li>
+              <li><a class="red" href="https://wa.me/51993650511" target="_blank" rel="noopener" aria-label="WhatsApp (se abre en otra pestaña)"><svg class="lleno" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a></li>
+            </ul>
+            <ul class="datos">
+              <li><a href="tel:+51993650511"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>+51 993 650 511</span></a></li>
+              <li><a href="mailto:informes@grupowya.com"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>informes@grupowya.com</span></a></li>
+              <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Lima%2C%20Per%C3%BA" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>Lima, Perú</span></a></li>
+            </ul>
+          </div>
+        </div>
+        <!-- Envío: falta definir a dónde llegan los mensajes (correo o servicio de formularios). Por ahora valida y muestra el aviso de enviado -->
+        <form class="form rv" data-form novalidate aria-labelledby="t-form">
+          <h3 class="h3" id="t-form">Envíanos tu consulta</h3>
+          <div class="form__campos">
+              <div class="campo">
+                <label for="f-nombre">Nombre completo</label>
+                <input id="f-nombre" name="nombre" type="text" placeholder="Tu nombre y apellido" autocomplete="name" aria-describedby="e-nombre">
+                <p class="campo__error" id="e-nombre" aria-live="polite"></p>
+              </div>
+              <div class="campo">
+                <label for="f-empresa">Empresa</label>
+                <input id="f-empresa" name="empresa" type="text" placeholder="Nombre de tu empresa" autocomplete="organization" aria-describedby="e-empresa">
+                <p class="campo__error" id="e-empresa" aria-live="polite"></p>
+              </div>
+              <div class="campo">
+                <label for="f-correo">Correo<span class="req" aria-hidden="true">*</span></label>
+                <input id="f-correo" name="correo" type="email" placeholder="nombre@empresa.com" required autocomplete="email" aria-describedby="e-correo">
+                <p class="campo__error" id="e-correo" aria-live="polite"></p>
+              </div>
+              <div class="campo">
+                <label for="f-telefono">Teléfono</label>
+                <input id="f-telefono" name="telefono" type="tel" placeholder="+51 900 000 000" autocomplete="tel" aria-describedby="e-telefono">
+                <p class="campo__error" id="e-telefono" aria-live="polite"></p>
+              </div>
+              <div class="campo campo--ancho">
+                <label for="f-mensaje">Mensaje<span class="req" aria-hidden="true">*</span></label>
+                <textarea id="f-mensaje" name="mensaje" rows="3" placeholder="Describe tu proyecto o tu consulta" required aria-describedby="e-mensaje"></textarea>
+                <p class="campo__error" id="e-mensaje" aria-live="polite"></p>
+              </div>
+          </div>
+          <div class="form__legal">
+            <p class="small form__nota"><span class="req" aria-hidden="true">*</span> Campos obligatorios</p>
+            <label class="consent small">
+              <input type="checkbox" name="consentimiento" required aria-describedby="e-consentimiento">
+              <span>Acepto el tratamiento de mis datos personales según la <a href="#" data-pendiente>Política de privacidad</a>.</span>
+            </label>
+            <p class="campo__error" id="e-consentimiento" aria-live="polite"></p>
+          </div>
+          <button class="btn btn--p form__enviar" type="submit">Enviar consulta</button>
+          <p class="form__estado" role="status" data-form-estado></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER (135:1763). La textura está oculta en Figma: no se incluye. -->
+  <!-- B2 PIE DE PÁGINA (Figma 344:1408, 30-11): panel de vidrio oscuro dentro del morado de Contacto, con la cinta detrás.
+       Columnas en la grilla de 1440: logo · Servicios (2 subcolumnas) · Productos · Casos y Clientes / Nosotros · Contacto; barra legal abajo -->
+  <!-- B2 PIE DE PÁGINA (Figma 344:1408, 30-11): panel de vidrio oscuro dentro del morado de Contacto, con la cinta detrás.
+       Columnas en la grilla de 1440: logo · Servicios (2 subcolumnas) · Productos · Casos y Clientes / Nosotros · Contacto; barra legal abajo -->
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__cols">
+        <a class="logo footer__logo" href="#inicio" aria-label="Grupo WYA, inicio">
+          <img src="assets/logo-icono.png" width="32" height="30" alt="" loading="lazy">
+          <span>Grupo WYA</span>
+        </a>
+        <nav class="footer__serv" aria-labelledby="f-serv">
+          <h2 class="h4" id="f-serv">Servicios</h2>
+          <div class="footer__sub">
+            <div class="footer__grupos">
+              <ul class="footer__grupo"><li><a class="footer__cat" href="#s-software">Software a medida</a></li><li><a href="#" data-pendiente>Sistemas multiplataformas</a></li><li><a href="#" data-pendiente>Gestión de proyectos TI</a></li><li><a href="#" data-pendiente>Arquitectura empresarial</a></li></ul>
+              <ul class="footer__grupo"><li><a class="footer__cat" href="#s-datos">Business Intelligence</a></li><li><a href="#" data-pendiente>Optimización operacional con IA</a></li><li><a href="#" data-pendiente>Enriquecimiento de bases de datos</a></li></ul>
+            </div>
+            <div class="footer__grupos">
+              <ul class="footer__grupo"><li><a class="footer__cat" href="#s-continuidad">Continuidad y Conectividad</a></li><li><a href="#" data-pendiente>Continuidad del negocio</a></li><li><a href="#" data-pendiente>Telefonía VoIP</a></li><li><a href="#" data-pendiente>Correo corporativo Zimbra</a></li></ul>
+              <ul class="footer__grupo"><li><a class="footer__cat" href="#s-ventas">Ventas y Atención al Cliente</a></li><li><a href="#" data-pendiente>Asesoría de ventas</a></li><li><a href="#" data-pendiente>Central telefónica Vicidial</a></li></ul>
+            </div>
+          </div>
+        </nav>
+        <nav class="footer__prod" aria-labelledby="f-prod">
+          <h2 class="h4" id="f-prod">Productos</h2>
+          <!-- En Figma el segundo es «Producto2» (provisional): aquí van los productos de la sección Productos -->
+          <ul class="footer__grupo"><li><a class="footer__cat" href="#p-datascan">Datascan</a></li><li><a class="footer__cat" href="#p-comercial">WYA Comercial</a></li><li><a class="footer__cat" href="#p-pedidos">WYA Pedidos y Punto de Venta</a></li></ul>
+        </nav>
+        <nav class="footer__emp" aria-label="Empresa">
+          <ul><li><a class="h4" href="#casos">Casos y Clientes</a></li><li><a class="h4" href="#nosotros">Nosotros</a></li></ul>
+        </nav>
+        <div class="footer__contacto">
+          <h2 class="h4">Contacto</h2>
+          <ul class="redes" aria-label="Redes sociales">
+              <li><a class="red" href="https://www.facebook.com/grupowyasoficial" target="_blank" rel="noopener" aria-label="Facebook (se abre en otra pestaña)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a></li>
+              <li><a class="red" href="https://www.instagram.com/grupowya/" target="_blank" rel="noopener" aria-label="Instagram (se abre en otra pestaña)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a></li>
+              <li><a class="red" href="https://wa.me/51993650511" target="_blank" rel="noopener" aria-label="WhatsApp (se abre en otra pestaña)"><svg class="lleno" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a></li>
+            </ul>
+          <ul class="datos">
+              <li><a href="tel:+51993650511"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>+51 993 650 511</span></a></li>
+              <li><a href="mailto:informes@grupowya.com"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>informes@grupowya.com</span></a></li>
+              <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Lima%2C%20Per%C3%BA" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>Lima, Perú</span></a></li>
+            </ul>
+        </div>
+      </div>
+      <div class="footer__bar small">
+        <p>© 2026 Grupo WYA. Todos los derechos reservados.</p>
+        <ul class="footer__legal"><li><a href="#" data-pendiente>Política de privacidad</a></li><li><a href="libro-reclamaciones.html">Libro de reclamaciones</a></li></ul>
+      </div>
+    </div>
+  </footer>
+
+  <p class="toast" role="status" data-toast></p>
+  <script src="script.js"></script>
+  <script src="cinta.js"></script>
+</body>
+</html>
