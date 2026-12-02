@@ -154,7 +154,7 @@
       return [x + o * normal[a][0], y + o * normal[a][1]];
     };
 
-    /* Fondo (30-11): tres manchas moradas (302:306, 302:308, 302:322) #5B21B6 al 75 %, con desenfoque de capa de 292 y grano fino.
+    /* Fondo (30-11): tres manchas moradas (302:306, 302:308, 302:322) #4A1A94 al 50 % (antes #5B21B6 al 75 %; cambios del usuario el 02-12), con desenfoque de capa de 292 y grano fino.
        Posición en px del frame: x, y, ancho, alto, y a qué borde del contenido se anclan (i = izquierdo, d = derecho) */
     const MANCHAS = [[-453, -575, 1051, 894, 'i'], [403, 176, 408, 413, 'i'], [1467, 694, 551, 634, 'd']];
     // Desenfoque de las manchas: un tercio del radio de Figma (ajustado contra el render de Figma: con la mitad quedaban muy tenues).
@@ -222,7 +222,7 @@
     function pintarManchas(T) {
       const { manchas } = g, s = g.sm;   // escala de las manchas (en celular no es la de la cinta)
       mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.clearRect(0, 0, mlz.width, mlz.height);
-      mctx.setTransform(KM, 0, 0, KM, 0, 0); mctx.fillStyle = '#5b21b6';
+      mctx.setTransform(KM, 0, 0, KM, 0, 0); mctx.fillStyle = '#4a1a94';   // 02-12: color nuevo del usuario en Figma (302:306, 302:308, 302:322)
       manchas.forEach(([X, Y, rx, ry], i) => {
         const { f, p } = ONDAS[i], t = T * .001;
         const sn = (w, fase) => Math.sin(t * w * f + p + fase);
@@ -306,13 +306,13 @@
 
     const limpiar = () => { cctx.setTransform(1, 0, 0, 1, 0, 0); cctx.globalCompositeOperation = 'source-over'; if (cajaCapa) cctx.clearRect(...cajaCapa); cajaCapa = null; };
     const granear = r => { if (!r) return; cctx.globalCompositeOperation = 'source-atop'; cctx.fillStyle = granoCinta; cctx.fillRect(...r); };
-    // 1. Manchas (al 75 %, con su grano fino): 10 veces por segundo, en un cuadro libre
+    // 1. Manchas (al 50 % desde el 02-12, antes 75 %, con su grano fino): 10 veces por segundo, en un cuadro libre
     function manchas(T) {
       const { W, H } = g;
       g.fondoT = T;
       pintarManchas(T);
       fctx.globalCompositeOperation = 'source-over'; fctx.clearRect(0, 0, W, H);
-      fctx.globalAlpha = .75; fctx.imageSmoothingQuality = 'high'; fctx.drawImage(mlz, 0, 0, W, H); fctx.globalAlpha = 1;
+      fctx.globalAlpha = .5; fctx.imageSmoothingQuality = 'high'; fctx.drawImage(mlz, 0, 0, W, H); fctx.globalAlpha = 1;
       fctx.globalCompositeOperation = 'source-atop'; fctx.fillStyle = g.granoF; fctx.fillRect(0, 0, W, H);
     }
     // Cuadros libres: un solo trabajo por cuadro (primero las manchas, si les toca; si no, el anillo)
