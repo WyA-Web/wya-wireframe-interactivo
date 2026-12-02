@@ -355,7 +355,8 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .sdial__rueda { --r: 440px; position: absolute; left: calc(230px - var(--r)); top: 50%; width: 0; height: 0; pointer-events: none; }
 .sdial__aro { position: absolute; left: calc(-1 * var(--r)); top: calc(-1 * var(--r)); width: calc(2 * var(--r)); height: calc(2 * var(--r)); border: 1px solid rgb(255 255 255 / .18); border-radius: 50%; }
 .sdial__giro { position: absolute; left: 0; top: 0; }
-.sdial__marca { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 16px; transform: rotate(var(--a)) translateX(calc(var(--r) - 5px)); transform-origin: 0 50%; }
+/* alto 0: el eje de giro queda en el centro del círculo y el punto, centrado en ese eje, cae justo sobre la línea (con cualquier tamaño de número) */
+.sdial__marca { position: absolute; left: 0; top: 0; height: 0; display: flex; align-items: center; gap: 16px; transform: rotate(var(--a)) translateX(calc(var(--r) - 5px)); transform-origin: 0 50%; }
 .sdial__punto { width: 10px; height: 10px; border: 1px solid rgb(255 255 255 / .35); border-radius: 50%; background: var(--ink); transition: background-color var(--t2) var(--ease), border-color var(--t2) var(--ease), box-shadow var(--t2) var(--ease); }
 .sdial__num { font: 600 20px/1 var(--title); color: var(--g500); transition: color var(--t2) var(--ease), font-size var(--t2) var(--ease); }
 .sdial__marca.is-activa .sdial__punto { border-color: var(--p500); background: var(--p500); box-shadow: 0 0 0 6px rgb(118 56 208 / .25); }
