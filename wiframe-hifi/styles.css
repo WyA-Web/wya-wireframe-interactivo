@@ -662,9 +662,14 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 
   /* ---- Celular (Figma «Inicio · Móvil 425», 379:8, 01-12). Medidas del frame de 425, escaladas con el ancho ---- */
   /* Hero: título de 41 en dos líneas; debajo, el espacio de la cinta; luego bajada y botones */
-  .hero { padding-bottom: 104px; }
-  .hero .display { font-size: min(41px, calc(9.647 * var(--vw, 1vw))); line-height: 1.18; letter-spacing: -.0215em; }
-  .hero__sub { margin-top: var(--hueco, min(299px, calc(70.35 * var(--vw, 1vw)))); }   /* --hueco: script.js lo achica en pantallas bajas */
+  /* (02-12) El hero mide exactamente el alto de la pantalla (100svh: con las barras del navegador visibles): el título arriba,
+     la bajada y los botones abajo, y el espacio de la cinta en medio se estira o se encoge con el alto del teléfono.
+     Si el contenido no cabe (pantallas muy bajas), el hero crece en vez de cortar. Título y márgenes se ajustan también al alto */
+  .hero { display: flex; flex-direction: column; min-height: calc(100 * var(--svh, 1svh)); padding: clamp(88px, calc(13 * var(--svh, 1svh)), 104px) 0 clamp(24px, calc(5 * var(--svh, 1svh)), 40px); }
+  .hero > .wrap.hero__slides, .hero #slide-1, .hero .hero__grid, .hero .hero__grid > div { display: flex; flex-direction: column; flex: 1 0 auto; }
+  .hero .display { font-size: min(41px, calc(9.647 * var(--vw, 1vw)), calc(5.6 * var(--svh, 1svh))); line-height: 1.18; letter-spacing: -.0215em; margin-bottom: 40px; }
+  .hero__sub { margin-top: auto; }   /* empuja bajada y botones al pie de la pantalla */
+  .hero__btns { margin-top: clamp(16px, calc(3 * var(--svh, 1svh)), 24px); }
   .cinta { opacity: 1; }
   /* Servicios: acordeón (script.js pone el botón). Filas blancas de 74 con el título y una flecha; al abrir, la lista de servicios */
   .sol { padding-bottom: 104px; }
