@@ -664,7 +664,7 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   /* Hero: título de 41 en dos líneas; debajo, el espacio de la cinta; luego bajada y botones */
   .hero { padding-bottom: 104px; }
   .hero .display { font-size: min(41px, calc(9.647 * var(--vw, 1vw))); line-height: 1.18; letter-spacing: -.0215em; }
-  .hero__sub { margin-top: min(299px, calc(70.35 * var(--vw, 1vw))); }
+  .hero__sub { margin-top: var(--hueco, min(299px, calc(70.35 * var(--vw, 1vw)))); }   /* --hueco: script.js lo achica en pantallas bajas */
   .cinta { opacity: 1; }
   /* Servicios: acordeón (script.js pone el botón). Filas blancas de 74 con el título y una flecha; al abrir, la lista de servicios */
   .sol { padding-bottom: 104px; }

@@ -88,6 +88,28 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
     };
     addEventListener('resize', escalar);
     escalar();
+
+    /* (02-12) Celular: el hero entra en la primera pantalla. El espacio de la cinta entre el título y la bajada (299 en el frame
+       de 425) se achica lo justo para que los botones queden a 24 px del borde inferior, con un mínimo de 56 px.
+       Se mide con 100svh (la pantalla con las barras del navegador visibles), así no salta cuando se ocultan */
+    const celular = matchMedia('(max-width: 559px)');
+    const sub = $('.hero__sub', hero), btns = $('.hero__btns', hero);
+    const sonda = document.createElement('div');
+    sonda.style.cssText = 'position:absolute;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+    document.body.append(sonda);
+    const ajustarAlto = () => {
+      hero.style.removeProperty('--hueco');
+      if (!celular.matches || !sub || !btns) return;
+      const disenio = parseFloat(getComputedStyle(sub).marginTop);
+      const dy = new DOMMatrix(getComputedStyle(btns).transform).m42;   // los botones entran con un desplazamiento: se descuenta
+      const fin = btns.getBoundingClientRect().bottom - dy + scrollY;
+      const sobra = fin + 24 - (sonda.offsetHeight || innerHeight);
+      if (sobra > 0) hero.style.setProperty('--hueco', Math.max(56, disenio - sobra).toFixed(1) + 'px');
+    };
+    let anchoPrevio = 0;
+    addEventListener('resize', () => { if (innerWidth !== anchoPrevio) { anchoPrevio = innerWidth; ajustarAlto(); } });
+    anchoPrevio = innerWidth; ajustarAlto();
+    if (document.fonts) document.fonts.ready.then(ajustarAlto);
   }
 
   /* ---- Parallax del fondo de Casos ----
