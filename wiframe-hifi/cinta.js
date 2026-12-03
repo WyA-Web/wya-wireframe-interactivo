@@ -46,10 +46,10 @@
   }
   // Grano de las cintas (01-12): el mismo de las manchas del hero, puntos negros de 1 px hasta 25 % de opacidad.
   // k: tamaño del punto en px del lienzo (en un lienzo con densidad de pantalla se pasa esa densidad para que se vea igual)
-  function grano(ctx, k = 1) {
+  function grano(ctx, k = 1, max = 64) {
     const n = 128, a = document.createElement("canvas"); a.width = a.height = n;
     const ax = a.getContext("2d"), d = ax.createImageData(n, n);
-    for (let i = 3; i < d.data.length; i += 4) d.data[i] = Math.random() * 64;
+    for (let i = 3; i < d.data.length; i += 4) d.data[i] = Math.random() * max;
     ax.putImageData(d, 0, 0);
     if (k <= 1) return ctx.createPattern(a, "repeat");
     const b = document.createElement("canvas"); b.width = b.height = Math.round(n * k);
@@ -489,7 +489,7 @@
       const s = Math.min(1, Math.max((wrap.r - wrap.l) / 1440, .55));
       const oy = form.t - 130 * s, xi = wrap.l - 240 * s, xd = wrap.r - 1680 * s;   // el formulario está en y 130 del frame
       const pt = ([x, y], x0) => [x0 + x * s, oy + y * s];
-      gC = { W, H, s, oy, xi, xd, fondoT: -1e9, prog: PROG_C.map(q => pt(q, xi)), grano: grano(cx), granoM: granoF(fc),
+      gC = { W, H, s, oy, xi, xd, fondoT: -1e9, prog: PROG_C.map(q => pt(q, xi)), grano: grano(cx, 1, 22), granoM: granoF(fc),
         manchas: MANCHAS_C.map(([x, y, w, h, lado]) => [(lado === 'd' ? xd : xi) + (x + w / 2) * s, oy + (y + h / 2) * s, w / 2 * s, h / 2 * s]) };
       let pv = 0;
       for (let k = 0; k <= NLC; k += 8) {

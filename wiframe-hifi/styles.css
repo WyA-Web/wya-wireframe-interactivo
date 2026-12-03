@@ -320,7 +320,7 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .prd__card { padding: 24px; border-radius: 24px; }
   .prd__nombre { font-size: 24px; line-height: 32px; }
   .prd__bajada { font-size: 18px; line-height: 28px; }
-  .prd__card .btn { align-self: stretch; }
+  /* (03-12, D13) Ancho natural, como los del hero: antes ocupaba todo el ancho de la tarjeta */
 }
 
 /* ---- 1.4 Casos ---- */
@@ -334,6 +334,10 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .logo-c { transition: transform var(--t2) var(--ease); }
 .logo-c img { max-width: 100%; max-height: 100%; height: auto; object-fit: contain; }   /* tamaño = width y height del HTML (compensación óptica); si la caja se angosta, baja en proporción */
 .logo-c:hover { transform: translateY(-4px); }
+/* (03-12, D11) Peso visual parejo: American Industries un 10 % más grande (casi todo es el toro y su texto no se leía; 8 px arriba y abajo, no 12, para que
+   quepa sin quedar apretado), OYM un 10 % más (su texto fino se perdía), A365 y Alice's un 10 % más chicos (letras gruesas
+   en rojo intenso); Certicom y Almpes, igual */
+.logo-c--alto { padding-block: 8px; }
 
 /* ---- 1.5 Nosotros ---- */
 /* ---- 1.5 Nosotros (306:370): 1440 = video 785 + 128 + columna 527 ---- */
@@ -374,13 +378,18 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .valores { display: grid; }
 .valor { display: flex; align-items: center; gap: 12px; color: var(--ink); }
 .valor__txt { display: grid; gap: 2px; }
-.valor__txt .small { color: var(--g700); }
+/* (03-12, D5) Valores un nivel debajo de Misión y Visión: nombre en el tamaño de .h4 (20/28) y descripción en 16/24,
+   para que el salto entre nombre y texto no sea tan brusco */
+.valor .h3 { font-size: 20px; line-height: 28px; }
+.valor__txt .small { color: var(--g700); font-size: 16px; line-height: 24px; }
 .valor + .valor { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--ink); }
 /* Switch: píldora morada de 32 × 8 = estado activo; punto gris de 8 × 8 = el otro */
 .nos__switch { grid-area: 2 / 1; display: flex; align-items: center; gap: 4px; margin-top: 32px; }
-.nos__switch button { position: relative; width: 8px; height: 8px; border-radius: 99px; background: #bfbfbf; transition: width var(--t2) var(--ease), background-color var(--t2) var(--ease); }
+/* (03-12, D4) Mismo indicador que Productos: barras de 32 × 8, la inactiva gris claro y la activa morada. Aquí no hay tiempo
+   que medir (cambia con el scroll), así que la activa va llena */
+.nos__switch button { position: relative; width: 32px; height: 8px; border-radius: 99px; background: #e5e3ea; transition: background-color var(--t2) var(--ease); }
 .nos__switch button::before { content: ""; position: absolute; inset: -18px -6px; }   /* área de toque de 44 px */
-.nos__switch button[aria-current="true"] { width: 32px; background: var(--p700); }
+.nos__switch button[aria-current="true"] { background: var(--p700); }
 .nos__switch button:not([aria-current="true"]):hover { background: var(--p500); }
 .nos__switch button:focus-visible { border-radius: 99px; }
 .oculto { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -423,7 +432,19 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .datos { display: grid; gap: 10px; margin-top: 16px; font-size: 20px; line-height: 32px; }
 .datos li, .datos a { display: flex; align-items: center; gap: 12px; }
 .datos svg { fill: none; stroke: var(--white); stroke-width: 1.5; }
+/* (03-12) WhatsApp con su ícono de marca (relleno), de 22 px para que pese igual que los de contorno de 24 */
+.datos svg.lleno { fill: var(--white); stroke: none; margin-inline: 1px; }
 .datos a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+/* (03-12, D8) Tarjeta de Contacto: las redes van al final con un rótulo chico y en blanco (antes círculos morados que se perdían
+   sobre el vidrio morado); así coinciden con los íconos de los datos */
+.contacto__siguenos { display: flex; align-items: center; gap: 16px; margin-top: 24px; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / .16); }   /* rótulo y redes en una fila: la tarjeta no crece más que el formulario */
+.contacto__rotulo { margin: 0; font: 500 12px/16px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--p100); }
+.contacto__vidrio .redes, .footer .redes { margin-top: 0; }
+.footer .contacto__rotulo { color: var(--g400); }
+.contacto__vidrio { padding-block: 40px; }   /* antes 58: con una fila más y las redes, la tarjeta sigue terminando sobre el borde del formulario */
+.contacto__vidrio .red, .footer .red { background: rgb(255 255 255 / .12); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28); transition: background-color var(--t1) var(--ease); }
+.contacto__vidrio .red::before, .footer .red::before { content: none; }
+.contacto__vidrio .red:hover, .footer .red:hover { background: rgb(255 255 255 / .22); }
 /* Formulario (327:1334): tarjeta blanca, 64 px arriba y abajo, 32 a los costados */
 .form { padding: 64px 32px; border-radius: 8px; background: var(--white); color: var(--ink); }
 .form__campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; margin-top: 32px; }
@@ -559,9 +580,8 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .footer__grupo { display: grid; gap: 8px; font-size: 16px; line-height: 26px; }
 .footer__prod .footer__grupo { margin-top: 16px; }
 .footer__cat { color: var(--white); }
-.footer__emp ul { display: grid; gap: 16px; }
-.footer__contacto .redes { margin-top: 13px; }
-.footer__contacto .datos { gap: 12px; margin-top: 32px; font-size: 16px; line-height: 26px; }
+.footer__emp .footer__grupo { margin-top: 16px; }
+.footer__contacto .datos { gap: 12px; margin-top: 16px; font-size: 16px; line-height: 26px; }
 .footer__contacto .datos span { min-width: 0; overflow-wrap: anywhere; }   /* si aun así no cabe, corta el correo en vez de salirse */
 .footer a { transition: color var(--t1) var(--ease), opacity var(--t1) var(--ease); }
 .footer__grupo a:hover, .footer__bar a:hover, .footer__emp a:hover { color: var(--white); opacity: .8; }
@@ -753,7 +773,20 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   /* (01-12) Enlaces legales con área de toque de 44 px: medían 17 px de alto y quedaban casi pegados al bajar de línea */
   .footer__legal { gap: 0 32px; margin-top: -10px; }   /* en fila si caben (como en Figma a 425); si no, uno debajo del otro */
   .footer__legal a { display: flex; align-items: center; min-height: 44px; }
-  .valores { gap: 24px; }
+  /* (03-12, D14) Servicios, Productos y Empresa plegables (script.js pone el botón): filas de 56 px con una flecha,
+     separadas por líneas; Contacto queda abierto. El pie bajó de unos 1 540 px a unos 700 */
+  .footer__cols { gap: 0; }
+  .footer__logo { margin-bottom: 32px; }
+  .footer__plegable { border-top: 1px solid rgb(255 255 255 / .16); }
+  .footer__plegable:last-of-type { border-bottom: 1px solid rgb(255 255 255 / .16); }
+  .footer__plegar { display: flex; width: 100%; min-height: 56px; align-items: center; justify-content: space-between; gap: 16px; color: var(--white); font: inherit; text-align: left; }
+  .footer__plegar svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; transition: transform var(--t2) var(--ease); }
+  .footer__plegable.is-abierta .footer__plegar svg { transform: rotate(180deg); }
+  .js .footer__plegable > :not(h2) { display: none; }
+  .js .footer__plegable.is-abierta > :not(h2) { display: block; padding-bottom: 24px; }
+  .js .footer__plegable.is-abierta > .footer__grupo { display: grid; margin-top: 0; }
+  .js .footer__plegable.is-abierta > .footer__sub { display: grid; gap: 24px; margin-top: 0; }
+  .footer__contacto { margin-top: 32px; }
   .sol__cards { grid-template-columns: 1fr; }
   .logos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
@@ -765,12 +798,11 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .hero { display: flex; flex-direction: column; min-height: calc(100 * var(--svh, 1svh)); padding: clamp(88px, calc(13 * var(--svh, 1svh)), 104px) 0 clamp(24px, calc(5 * var(--svh, 1svh)), 40px); }
   .hero > .wrap.hero__slides, .hero #slide-1, .hero .hero__grid, .hero .hero__grid > div { display: flex; flex-direction: column; flex: 1 0 auto; }
   .hero .display { font-size: min(41px, calc(9.647 * var(--vw, 1vw)), calc(5.6 * var(--svh, 1svh))); line-height: 1.18; letter-spacing: -.0215em; margin-bottom: 40px; }
-  /* (03-12) El título, la bajada y los botones van juntos (antes la bajada bajaba al pie y dejaba un hueco de ~200 px);
-     el hero ya no ocupa toda la pantalla y la cinta queda detrás, sobre el fondo oscuro que sigue en Servicios */
-  .hero { min-height: 0; padding-bottom: 64px; }
-  .hero .display { margin-bottom: 32px; }
-  .hero__sub { margin-top: 0; }
+  /* (03-12) Vuelve la adaptación al alto del 02-12, a pedido: la bajada y los botones quedan abajo, siempre a la vista */
+  .hero__sub { margin-top: auto; }   /* empuja bajada y botones al pie de la pantalla */
   .hero__btns { margin-top: clamp(16px, calc(3 * var(--svh, 1svh)), 24px); }
+  /* (03-12, D13) Botones del hero a su ancho natural, uno debajo del otro y alineados a la izquierda (como Productos) */
+  .hero__btns { flex-direction: column; align-items: flex-start; gap: 12px; }
   .cinta { opacity: 1; }
   /* Servicios: acordeón (script.js pone el botón). Filas blancas de 74 con el título y una flecha; al abrir, la lista de servicios */
   .sol { padding-bottom: 104px; }
@@ -785,16 +817,19 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .scard__foto { display: none; }
   .js .scard__lista { display: none; margin: 0 24px 24px; }
   .js .scard.is-abierta .scard__lista { display: grid; }
-  /* Valores: carrusel de una tarjeta (327, con sombra de 25) y puntos debajo */
-  .nos:not(.nos--fija) .nos__val.es-carrusel { margin: 39px 0 -25px; padding: 25px; overflow: hidden; }
-  .valores--carrusel { display: flex; gap: 50px; will-change: transform; }
-  .valores--carrusel .valor, .valores--carrusel .valor + .valor { flex: 0 0 100%; flex-direction: column; justify-content: flex-start; gap: 2px; margin: 0; padding: 20px 10px; border: 0; border-radius: 16px; background: var(--white); box-shadow: 0 0 25px rgb(0 0 0 / .1); text-align: center; }
-  .valores--carrusel .valor__txt { display: grid; justify-items: center; gap: 2px; }
-  .valores--carrusel .small { max-width: 230px; }   /* en Figma 165 (solo Puntualidad); a 230 los cuatro textos caben en dos líneas */
-  .valores__puntos { display: flex; justify-content: center; gap: 4px; margin-top: 16px; }
-  .valores__puntos button { position: relative; width: 8px; height: 8px; border-radius: 99px; background: #bfbfbf; transition: width var(--t2) var(--ease), background-color var(--t2) var(--ease); }
-  .valores__puntos button::before { content: ""; position: absolute; inset: -18px -6px; }   /* área de toque de 44 px */
-  .valores__puntos button[aria-current="true"] { width: 32px; background: var(--p700); }
+  /* (03-12, D6) Valores en celular: franja horizontal que se desliza con el dedo, con el título «Nuestros valores» a la vista.
+     Misión y Visión se leen hacia abajo y Valores hacia el costado: se ve una tarjeta entera y asoma la siguiente.
+     No rota sola; se detiene en cada tarjeta (scroll-snap). La franja llega a los bordes de la pantalla */
+  .nos__der { grid-template-columns: minmax(0, 1fr); }   /* sin esto, el ancho de la franja ensancha la columna y corta los textos */
+  .nos__val > .oculto { position: static; width: auto; height: auto; margin: 0 0 16px; overflow: visible; clip: auto; white-space: normal; font: 600 22px/30px var(--title); color: var(--ink); }
+  .valores { display: flex; gap: 12px; margin: -12px -24px; padding: 12px 24px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 24px; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .valores::-webkit-scrollbar { display: none; }
+  /* Barras de D4 debajo de la franja (script.js): muestran que hay cuatro valores y cuál se ve; cada una lleva a su tarjeta */
+  .valores__puntos { display: flex; gap: 4px; margin-top: 16px; }
+  .valores__puntos button { position: relative; width: 32px; height: 8px; border-radius: 99px; background: #e5e3ea; transition: background-color var(--t2) var(--ease); }
+  .valores__puntos button::before { content: ""; position: absolute; inset: -18px -2px; }   /* área de toque de 44 px de alto */
+  .valores__puntos button[aria-current="true"] { background: var(--p700); }
+  .valor, .valor + .valor { flex: 0 0 min(76%, 280px); flex-direction: column; align-items: flex-start; gap: 12px; margin: 0; padding: 20px; border: 0; border-radius: 16px; background: var(--white); box-shadow: 0 0 10.7px rgb(0 0 0 / .07); scroll-snap-align: start; }
 }
 
 /* ---- Movimiento ---- */

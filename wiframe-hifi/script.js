@@ -207,8 +207,7 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
   const pie = $('.footer');
   if (pie) new ResizeObserver(() => document.documentElement.style.setProperty('--pie-alto', pie.offsetHeight + 'px')).observe(pie);
 
-  /* ---- Valores (01-12): carrusel automático. Tablet: se ven tres. Celular: una tarjeta, con puntos debajo que muestran
-     cuál se ve y llevan a cada valor. Cada 3 s avanza una con un deslizamiento suave; los valores se repiten al final
+  /* ---- Valores (01-12): carrusel automático. Tablet: se ven tres. En celular (03-12, D6) no hay carrusel: lista como en escritorio. Cada 3 s avanza una con un deslizamiento suave; los valores se repiten al final
      (copias ocultas para lectores de pantalla) para que el bucle no salte. Se pausa con el cursor, el foco o el dedo
      encima y fuera de pantalla. Con «reducir movimiento» no hay carrusel ---- */
   const lista = $('.valores');
@@ -236,17 +235,12 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
       lista.classList.remove('valores--carrusel'); caja.classList.remove('es-carrusel'); lista.style.transform = lista.style.transition = '';
     };
     const activar = () => {
-      const modo = reduce.matches ? '' : enTablet.matches ? 'tablet' : enCelular.matches ? 'celular' : '';
+      const modo = reduce.matches ? '' : enTablet.matches ? 'tablet' : '';
       if (caja.dataset.carrusel === modo) return;
       apagar(); caja.dataset.carrusel = modo;
       if (!modo) return;
       copias = originales.map(li => { const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.removeAttribute('style'); return c; });
       lista.append(...copias); lista.classList.add('valores--carrusel'); caja.classList.add('es-carrusel');
-      if (modo === 'celular') {
-        puntos = document.createElement('div'); puntos.className = 'valores__puntos'; puntos.setAttribute('role', 'group'); puntos.setAttribute('aria-label', 'Elegir valor');
-        originales.forEach((li, k) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', li.querySelector('.h3').textContent); b.addEventListener('click', () => { i = k; mover(true); reiniciar(); }); puntos.append(b); });
-        caja.after(puntos);
-      }
       i = 0; mover(false); reiniciar();
     };
     ['mouseenter', 'focusin', 'touchstart'].forEach(e => caja.addEventListener(e, () => { pausa = true; }, { passive: true }));
@@ -254,8 +248,26 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
     caja.addEventListener('focusout', e => { if (!caja.contains(e.relatedTarget)) pausa = false; });
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(caja);
     addEventListener('resize', () => { if (copias.length) mover(false); });
-    [enTablet, enCelular, reduce].forEach(m => m.addEventListener('change', activar));
+    [enTablet, reduce].forEach(m => m.addEventListener('change', activar));
     activar();
+  }
+
+  /* ---- Valores en celular (03-12, D6): la franja que se desliza lleva debajo las barras de D4, una por valor. La activa
+     sigue a la tarjeta que se ve y cada barra lleva a su tarjeta. Solo en celular (hasta 559) ---- */
+  if (lista) {
+    let barras = null;
+    const pasoF = () => lista.children[1].offsetLeft - lista.children[0].offsetLeft;
+    const actual = () => Math.min(lista.children.length - 1, Math.round(lista.scrollLeft / pasoF()));
+    const marcarF = () => { if (!barras) return; const k = lista.scrollLeft + lista.clientWidth >= lista.scrollWidth - 2 ? lista.children.length - 1 : actual(); [...barras.children].forEach((b, n) => b.setAttribute('aria-current', String(n === k))); };
+    const armar = () => {
+      if (enCelular.matches && !barras) {
+        barras = document.createElement('div'); barras.className = 'valores__puntos'; barras.setAttribute('role', 'group'); barras.setAttribute('aria-label', 'Elegir valor');
+        [...lista.children].forEach((li, n) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', li.querySelector('.h3').textContent); b.addEventListener('click', () => lista.scrollTo({ left: n * pasoF(), behavior: reduce.matches ? 'auto' : 'smooth' })); barras.append(b); });
+        lista.after(barras); marcarF();
+      } else if (!enCelular.matches && barras) { barras.remove(); barras = null; }
+    };
+    lista.addEventListener('scroll', marcarF, { passive: true });
+    enCelular.addEventListener('change', armar); armar();
   }
 
   /* ---- Servicios en escritorio (02-12): ruleta. Se arma con el contenido de las tarjetas (título y servicios, con sus
@@ -445,6 +457,24 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
   };
   enCelular.addEventListener('change', acordeon);
   acordeon();
+
+  /* ---- Pie en celular (03-12, D14): Servicios, Productos y Empresa se pliegan. El título de cada grupo pasa a ser un botón
+     con una flecha; en tablet y escritorio vuelve a ser texto ---- */
+  const plegables = $$('.footer__plegable');
+  const plegar = () => {
+    plegables.forEach((g, n) => {
+      const h2 = $('h2', g), btn = $('.footer__plegar', h2), cuerpo = [...g.children].filter(e => e !== h2);
+      if (enCelular.matches && !btn) {
+        cuerpo.forEach((e, k) => { e.id = e.id || 'pie-' + n + '-' + k; });
+        h2.innerHTML = '<button class="footer__plegar" type="button" aria-expanded="false" aria-controls="' + cuerpo.map(e => e.id).join(' ') + '"><span>' + h2.innerHTML + '</span>' + flecha + '</button>';
+        $('.footer__plegar', h2).addEventListener('click', e => { const ab = g.classList.toggle('is-abierta'); e.currentTarget.setAttribute('aria-expanded', ab); });
+      } else if (!enCelular.matches && btn) {
+        h2.innerHTML = $('span', btn).innerHTML; g.classList.remove('is-abierta');
+      }
+    });
+  };
+  enCelular.addEventListener('change', plegar);
+  plegar();
 
   /* ---- Video y destinos por definir ---- */
   const msg = $('[data-video-msg]');
