@@ -144,7 +144,6 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .portada::after { content: ""; position: absolute; inset: 0 0 auto; height: 150px; background: linear-gradient(rgb(26 21 35 / .88), rgb(26 21 35 / .78) 55%, rgb(26 21 35 / 0)); pointer-events: none; opacity: 0; }
 @media (max-width: 1199px), (min-aspect-ratio: 9/5) { .portada::after { opacity: 1; } }
 .portada > section { position: relative; z-index: 1; }
-
 /* ---- 1.1 Hero ---- */
 /* El hero ocupa la pantalla completa (Figma 135:2430, 1080 de alto) y Servicios ya no se asoma.
    El bloque de texto va centrado en la vertical (a 1080: título en y 362, botones hasta y 718) */
@@ -205,8 +204,8 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   /* Un solo margen para los cuatro lados (02-12): 130 px en 1920 × 1080; se achica con el ancho (6,771 vw) o con el alto,
      lo que llegue antes, para que el panel (722 px de alto como mínimo) entre en la pantalla */
   --i: clamp(24px, min(calc(6.771 * var(--vw, 1vw)), calc((100 * var(--vh, 1vh) - 762px) / 2)), 130px);
-  padding: calc(var(--i) + 40px) var(--i) var(--i); }   /* +40: la etiqueta (16 + 24) va sobre el panel */
-.prd__etq { position: absolute; left: var(--al); bottom: 100%; }
+  padding: max(var(--i), 56px) var(--i) var(--i); }   /* (03-12) como en Figma: 130 px arriba en 1920 × 1080 y la etiqueta (16 + 24) dentro de ese margen; nunca menos de 56 para que entre */
+.prd__etq { position: absolute; left: 0; bottom: 100%; }
 .prd__fondos { position: absolute; inset: 0; z-index: -2; }
 .prd__fondo { position: absolute; inset: 0; opacity: 0; transition: opacity var(--t3) var(--ease); }
 .prd__fondo.is-on { opacity: 1; }
@@ -234,11 +233,12 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .prd__marco path { fill: rgb(255 255 255 / .3); fill-rule: evenodd; stroke: none; }
 /* Desenfoque de fondo de 25 en Figma; script.js recorta el svg con la misma forma del marco */
 .prd__marco { -webkit-backdrop-filter: blur(12.5px); backdrop-filter: blur(12.5px); }
-.prd__panel { position: relative; container-type: size; height: max(722px, calc(100 * var(--vh, 1vh) - 2 * var(--i) - 40px)); }
-/* (03-12) El título y la tarjeta arrancan en el borde del logo (contenedor .wrap de 1440); el panel sigue más ancho, como en Figma.
+.prd__panel { position: relative; container-type: size; height: max(722px, calc(100 * var(--vh, 1vh) - 2 * var(--i))); }
+/* (03-12) Como en Figma (437:8): el título y la etiqueta arrancan en el borde del panel y la tarjeta a 32 px de ese borde.
+   --al (borde del contenedor .wrap) ya no se usa en escritorio.
    --al = distancia del borde del panel al del contenedor: (ancho del panel − ancho del contenedor) / 2, nunca negativa */
 .prd__panel { --al: max(0px, calc((100% - min(1440px, 100% + 2 * var(--i) - 48px)) / 2)); }
-.prd__titulo { position: absolute; left: var(--al); top: 0; width: 474px; margin: 0;
+.prd__titulo { position: absolute; left: 0; top: 0; width: 474px; margin: 0;
   background: linear-gradient(90deg, #1f0b3f, var(--p700)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .prd__slides { position: absolute; inset: 0; }
 /* Transición entre productos (03-12): el que sale se desvanece subiendo un poco (250 ms) y el que entra aparece por partes:
@@ -254,14 +254,13 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 /* La salida también es una animación: al quitar la de entrada, Chrome no hace la transición y el texto desaparecería de golpe */
 .prd__slide:not(.is-on) :is(.prd__nombre, .prd__bajada, .prd__lista li) { animation: prd-sale 250ms var(--ease) both; }
 .prd__slide.is-on .prd__mock--ds, .prd__slide.is-on .prd__mock--vd .prd__win { animation: prd-llega 1000ms var(--ease) 200ms both; }
-.prd__slide.is-on .prd__mock--vd .prd__win--2 { animation-delay: 330ms; }
-.prd__slide.is-on .prd__mock--vd .prd__win--3 { animation-delay: 460ms; }
+.prd__slide.is-on .prd__mock--vd .prd__win--3 { animation-delay: 350ms; }
 .prd__slide:not(.is-on) .prd__mock { animation: prd-se-va 450ms var(--ease) both; }
 @keyframes prd-sube { from { opacity: 0; translate: 0 16px; } }
 @keyframes prd-sale { to { opacity: 0; translate: 0 -10px; } }
 @keyframes prd-se-va { to { opacity: 0; translate: -32px 0; scale: .97; } }
 @keyframes prd-llega { from { opacity: 0; translate: 64px 0; scale: .97; } }
-.prd__card { position: absolute; left: max(32px, var(--al)); bottom: 32px; z-index: 1; display: flex; flex-direction: column; width: 572px; min-height: 498px; padding: 32px; border-radius: 32px; background: rgb(255 255 255 / .8); }
+.prd__card { position: absolute; left: 32px; bottom: 32px; z-index: 1; display: flex; flex-direction: column; width: 572px; min-height: 498px; padding: 32px; border-radius: 32px; background: rgb(255 255 255 / .8); }
 .prd__nombre { margin: 0; color: var(--p700); }
 .prd__bajada { margin: 16px 0 0; color: #1f0b3f; font: 500 20px/30px var(--text); }
 .prd__lista { display: grid; gap: 16px; margin: 26px 0 0; padding: 0; list-style: none; color: #5e5873; font: 400 16px/24px var(--text); }
@@ -269,11 +268,12 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .prd__lista li::before { content: ""; position: absolute; left: 0; top: 9px; width: 6px; height: 6px; border-radius: 3px; background: var(--p500); }
 .prd__lista strong { color: #1f0b3f; font-weight: 600; }
 .prd__puntos { display: flex; gap: 4px; margin-top: auto; padding-top: 32px; }
-.prd__puntos button { position: relative; overflow: hidden; width: 32px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: #bfbfbf; cursor: pointer; transition: width var(--t2) var(--ease), background-color var(--t2) var(--ease); }
+.prd__puntos button { position: relative; overflow: hidden; width: 32px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: #e5e3ea; cursor: pointer; transition: width var(--t2) var(--ease), background-color var(--t2) var(--ease); }
 .prd__puntos button::before { content: ""; position: absolute; inset: -12px -4px; }   /* área táctil de 32 px de alto */
 /* La barra activa se llena en 30 s, como una barra de carga; al terminar pasa al otro producto (script.js).
    Se detiene con el mouse encima del panel, con el foco de teclado dentro o con la sección fuera de pantalla */
-.prd__puntos button[aria-current="true"] { background: rgb(91 33 182 / .2); cursor: default; }
+/* (03-12) La inactiva, gris muy claro; la activa, fondo morado más visible: así se distingue cuál es desde el primer segundo */
+.prd__puntos button[aria-current="true"] { background: rgb(91 33 182 / .3); cursor: default; }
 .prd__puntos button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--p700); transform: scaleX(0); transform-origin: left; }
 .prd__slide.is-on .prd__puntos button[aria-current="true"]::after { animation: prd-carga 30s linear forwards; }
 .prd.is-quieto .prd__puntos button::after, .prd__panel:hover .prd__puntos button::after, .prd:has(:focus-visible) .prd__puntos button::after { animation-play-state: paused; }
@@ -285,15 +285,15 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .prd__mock { position: absolute; top: 50%; container-type: inline-size; transform: translateY(calc(-50% + var(--dy))); }
 /* En paneles más angostos (laptop) el mockup se acerca a la tarjeta: 720 px en 1660 de panel, 644 como mínimo */
 /* El ancho también se limita por el alto del panel (cqh), para que en pantallas muy anchas el mockup no se salga por arriba y por abajo */
-/* (03-12) El mockup arranca a una distancia fija del borde derecho de la tarjeta (que se mueve con --al): 116 px en Data Scan
+/* (03-12) El mockup arranca a una distancia fija del borde derecho de la tarjeta: 116 px en Data Scan
    y 86 px en Vicidial, como en Figma; en paneles angostos se acerca hasta 72 y 56 px */
-.prd__mock--ds { --ml: calc(max(32px, var(--al)) + 572px + clamp(72px, calc((100% - 1245px) * .2795), 116px)); left: var(--ml); width: min(calc(100% - var(--ml) + 60px), calc((100cqh - 140px) * 1.5625)); --dy: 20px; }
-.prd__mock--vd { --ml: calc(max(32px, var(--al)) + 572px + clamp(56px, calc((100% - 1245px) * .2072), 86px)); left: var(--ml); width: min(calc(100% - var(--ml) + 30px), calc((100cqh - 90px) * 1.3717)); --dy: 15px; aspect-ratio: 1000 / 729; }
+.prd__mock--ds { --ml: calc(32px + 572px + clamp(72px, calc((100% - 1245px) * .2795), 116px)); left: var(--ml); width: min(calc(100% - var(--ml) + 60px), calc((100cqh - 140px) * 1.5625)); --dy: 20px; }
+.prd__mock--vd { --ml: calc(32px + 572px + clamp(56px, calc((100% - 1245px) * .2072), 86px)); left: var(--ml); width: min(calc(100% - var(--ml) + 30px), calc((100cqh - 120px) * 1.6694)); --dy: 15px; aspect-ratio: 1000 / 599; }
 .prd__win { display: block; width: 100%; height: auto; border-radius: 1.6cqw; box-shadow: 0 3.2cqw 8cqw rgb(31 11 63 / .18); }
 .prd__mock--vd .prd__win { position: absolute; border-radius: 1.2cqw; box-shadow: 0 2.8cqw 7.2cqw rgb(31 11 63 / .18); }
-.prd__win--1 { left: 21%; top: 0; width: 76%; }
-.prd__win--2 { left: 9%; top: 17.833%; width: 88%; }
-.prd__win--3 { left: 0; top: 38.409%; width: 100%; }
+/* (03-12) Vicidial con dos ventanas: pantalla del agente detrás y teléfono web delante, 150 px más abajo (en un ancho de 1000) */
+.prd__win--2 { left: 9%; top: 0; width: 88%; }
+.prd__win--3 { left: 0; top: 25.042%; width: 100%; }
 /* Productos por debajo de 1200 (1024 a 1199, tablet en proporción de 768 y celular): sin el panel en L.
    Título arriba, y en cada producto la tarjeta y debajo el mockup a todo el ancho. Los dos productos ocupan la misma celda,
    así la sección no salta de alto al cambiar */

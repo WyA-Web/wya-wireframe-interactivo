@@ -514,9 +514,8 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
       const W = prd.offsetWidth, H = prd.offsetHeight, x = panel.offsetLeft, y = panel.offsetTop, w = panel.offsetWidth, h = panel.offsetHeight;
       // El hueco del título deja a la derecha del texto el mismo espacio que queda debajo de él
       const card = $('.prd__card', slides[0]), tit = $('.prd__titulo', prd), ny = y + card.offsetTop - R;
-      const rg = document.createRange(); rg.selectNodeContents(tit);
-      const rt = tit.getBoundingClientRect(), rx = rg.getBoundingClientRect();
-      const textoDer = x + tit.offsetLeft + tit.offsetWidth * (rx.right - rt.left) / rt.width, textoAbajo = y + tit.offsetHeight;
+      // (03-12) Como en Figma: se mide desde la caja del título (474 px de ancho en 1440), no desde el borde de las letras
+      const textoDer = x + tit.offsetLeft + tit.offsetWidth, textoAbajo = y + tit.offsetHeight;
       const nx = Math.round(Math.min(textoDer + (ny - textoAbajo), x + card.offsetLeft + card.offsetWidth));
       marco.setAttribute('viewBox', `0 0 ${W} ${H}`);
       const d = `M0 0H${W}V${H}H0Z` + redondear([[nx, y], [x + w, y], [x + w, y + h], [x, y + h], [x, ny], [nx, ny]]);
