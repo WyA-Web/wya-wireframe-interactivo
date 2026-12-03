@@ -444,5 +444,79 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
     clearTimeout(relojToast); relojToast = setTimeout(() => toast.classList.remove('is-on'), 2400);
   }));
 
+  /* =========================================================
+     PRODUCTOS (02-12): carrusel de dos productos y marco de vidrio en L
+     Los puntos de la tarjeta, las flechas del teclado (con el foco dentro) y el deslizamiento táctil cambian de producto.
+     Los enlaces a #p-datascan y #p-vicidial (menú y footer) abren su producto. El que no se ve queda inerte.
+     El marco rodea el panel y deja el hueco del título: su esquina interior la marca la tarjeta (32 px por encima y a su derecha).
+     ========================================================= */
+  const prd = $('[data-prd]');
+  if (prd) {
+    const slides = $$('.prd__slide', prd), fondos = $$('.prd__fondo', prd);
+    const panel = $('[data-prd-panel]', prd), marco = $('.prd__marco', prd), trazo = $('[data-prd-marco]', prd);
+    const enL = matchMedia('(min-width: 1200px)');
+    let act = 0;
+    const ir = (i, foco) => {
+      i = (i + slides.length) % slides.length;
+      if (i === act) return;
+      act = i;
+      slides.forEach((s, k) => { s.classList.toggle('is-on', k === i); s.inert = k !== i; });
+      fondos.forEach((f, k) => f.classList.toggle('is-on', k === i));
+      $$('[data-ir]', prd).forEach(b => { if (+b.dataset.ir === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      if (foco) $(`[data-ir="${i}"]`, slides[i]).focus({ preventScroll: true });
+    };
+    slides.forEach((s, k) => { s.inert = k !== act; });
+    // Rotación automática: cuando la barra de carga del producto activo se llena (30 s), pasa al siguiente
+    prd.addEventListener('animationend', e => { if (e.animationName === 'prd-carga') ir(act + 1); });
+    prd.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) ir(+b.dataset.ir, e.detail === 0); });   // el foco pasa al punto nuevo solo con el teclado
+    prd.addEventListener('keydown', e => {
+      if (!e.target.closest('[data-ir]')) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); ir(act + 1, true); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); ir(act - 1, true); }
+    });
+    // Deslizar con el dedo sobre el producto
+    let x0 = null, y0 = 0;
+    $('.prd__slides', prd).addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { x0 = e.clientX; y0 = e.clientY; } });
+    addEventListener('pointerup', e => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) ir(act + (dx < 0 ? 1 : -1));
+    });
+    addEventListener('pointercancel', () => { x0 = null; });
+    // Enlaces del menú y del footer
+    const ids = slides.map(s => '#' + s.id);
+    document.addEventListener('click', e => { const a = e.target.closest('a[href^="#p-"]'); if (a && ids.includes(a.getAttribute('href'))) ir(ids.indexOf(a.getAttribute('href'))); }, true);
+    if (ids.includes(location.hash)) ir(ids.indexOf(location.hash));
+    // Marco en L (solo con el panel de escritorio)
+    const R = 32, K = .5523;
+    const redondear = pts => pts.map((v, i) => {
+      const p = pts[(i + pts.length - 1) % pts.length], n = pts[(i + 1) % pts.length];
+      const u = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; };
+      const a = u(v, p), b = u(v, n), s = [v[0] + a[0] * R, v[1] + a[1] * R], t = [v[0] + b[0] * R, v[1] + b[1] * R];
+      const c1 = [s[0] - a[0] * R * K, s[1] - a[1] * R * K], c2 = [t[0] - b[0] * R * K, t[1] - b[1] * R * K];
+      return (i ? 'L' : 'M') + s.join(' ') + 'C' + c1.join(' ') + ' ' + c2.join(' ') + ' ' + t.join(' ');
+    }).join('') + 'Z';
+    const trazar = () => {
+      if (!enL.matches) { trazo.removeAttribute('d'); marco.style.clipPath = ''; return; }
+      const W = prd.offsetWidth, H = prd.offsetHeight, x = panel.offsetLeft, y = panel.offsetTop, w = panel.offsetWidth, h = panel.offsetHeight;
+      // El hueco del título deja a la derecha del texto el mismo espacio que queda debajo de él
+      const card = $('.prd__card', slides[0]), tit = $('.prd__titulo', prd), ny = y + card.offsetTop - R;
+      const rg = document.createRange(); rg.selectNodeContents(tit);
+      const rt = tit.getBoundingClientRect(), rx = rg.getBoundingClientRect();
+      const textoDer = x + tit.offsetWidth * (rx.right - rt.left) / rt.width, textoAbajo = y + tit.offsetHeight;
+      const nx = Math.round(Math.min(textoDer + (ny - textoAbajo), x + card.offsetLeft + card.offsetWidth));
+      marco.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const d = `M0 0H${W}V${H}H0Z` + redondear([[nx, y], [x + w, y], [x + w, y + h], [x, y + h], [x, ny], [nx, ny]]);
+      trazo.setAttribute('d', d);
+      marco.style.clipPath = `path(evenodd, "${d}")`;   // el desenfoque de fondo solo dentro del marco
+    };
+    new ResizeObserver(trazar).observe(prd);
+    document.fonts.ready.then(trazar);   // el ancho del título depende de Geist
+    // Las manchas del fondo se detienen fuera de pantalla
+    new IntersectionObserver(([e]) => prd.classList.toggle('is-quieto', !e.isIntersecting)).observe(prd);
+    enL.addEventListener('change', trazar);
+    trazar();
+  }
+
   window.__wyaListo = true;
 })();

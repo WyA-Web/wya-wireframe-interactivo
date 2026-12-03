@@ -26,7 +26,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
 main:focus { outline: none; }
 :focus-visible { outline: 2px solid var(--foco, var(--cyan)); outline-offset: 4px; border-radius: 4px; }
-.prod, .casos, .nos, .skip { --foco: var(--cyan-d); }
+.prd, .casos, .nos, .skip { --foco: var(--cyan-d); }
 .wrap { width: min(1440px, 100% - 48px); margin-inline: auto; }
 
 .skip { position: fixed; z-index: 100; left: 16px; top: 16px; padding: 12px 16px; background: var(--white); color: var(--ink); border-radius: 8px; transform: translateY(-100px); }
@@ -47,7 +47,7 @@ main:focus { outline: none; }
 .btns { display: flex; flex-wrap: wrap; gap: 16px; }
 /* Botón sólido: estilo de los botones oscuros de infosys.com (.cta-btn), en el morado WYA: degradado más claro arriba,
    sin sombra (30-11); al pasar el cursor se aclara un poco y la flecha diagonal sale y vuelve a entrar.
-   El mismo degradado y la misma reacción van en los demás botones morados: redes (.red) y flecha de Productos (.pcard__ir) */
+   El mismo degradado y la misma reacción van en los demás botones morados: redes (.red) */
 .btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: 8px; background: var(--p700); color: var(--white); font: 600 16px/24px var(--text); transition: transform var(--t1) var(--ease), background-color var(--t1) var(--ease); }
 .btn::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(var(--p500) 26.47%, var(--p700) 100%); }
 .btn::after, .red::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgb(255 255 255 / .14); opacity: 0; transition: opacity var(--t2) var(--ease); }
@@ -174,41 +174,124 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .scard__in:hover { transform: translateY(-8px); }
 .scard__in:hover img { transform: scale(1.05); }
 
-/* ---- 1.3 PRODUCTOS · bloque aislado ----
-   Los valores en vw equivalen a los px del wireframe y se topan a partir de 1440 de ancho. */
-.prod { background: var(--white); }
-/* Recorrido de Productos: el título queda fijo al centro y las tarjetas pasan por encima.
-   Al final solo debe quedar el título, como al inicio: la última tarjeta (Pedidos) sale por arriba de la pantalla
-   antes de que el título se suelte, y bajo el título queda media pantalla de aire.
-   Alto = posición de Pedidos + su alto + una pantalla. Alto de tarjeta = contenido × 0,30625 (45,972 % × 441/662; cqw = ancho de la sección) */
-.prod { container-type: inline-size; }
-.prod__in { position: relative; height: calc(min(2127px, calc(147.71 * var(--vw, 1vw))) + min(1440px, 100cqw - 48px) * .30625 + calc(100 * var(--vh, 1vh))); padding: min(476px, calc(33 * var(--vw, 1vw))) 0 calc(calc(50 * var(--vh, 1vh)) - 64px); }
-.prod__title { position: sticky; top: calc(calc(50 * var(--vh, 1vh)) - 64px); z-index: 1; max-width: 597px; margin-inline: auto; text-align: center; }
-.pcinta { position: absolute; z-index: 2; display: block; pointer-events: none; }   /* debajo de las tarjetas, encima del título */
-.prod__cards { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.pcard { position: absolute; width: 45.972%; aspect-ratio: 662 / 441; pointer-events: auto; scroll-margin-top: 160px; }
-.pcard--1 { left: 38.611%; top: min(1080px, calc(75 * var(--vw, 1vw))); }
-.pcard--2 { left: 54.028%; top: min(1609px, calc(111.74 * var(--vw, 1vw))); }
-.pcard--3 { left: 0;       top: min(2127px, calc(147.71 * var(--vw, 1vw))); }
-.pcard__in { position: relative; height: 100%; border-radius: 16px; background: var(--ink); color: var(--white); overflow: hidden; container-type: inline-size; }
-.pcard__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform var(--t3) var(--ease); }
-.pcard__in::after { content: ""; position: absolute; inset: auto 0 0; height: 54.65%; background: linear-gradient(rgb(26 21 35 / 0), rgb(26 21 35 / .9) 75%, rgb(26 21 35 / .96)); }
-.pcard__ir { position: absolute; z-index: 1; }
-.pcard__in h3 { font-size: clamp(18px, 4.23cqw, 28px); line-height: 1.286; }
-.pcard__in h3 a { outline: none; }
-.pcard__in h3 a::after { content: ""; position: absolute; z-index: 3; inset: 0; }  /* toda la tarjeta es el enlace */
-.pcard__in h3 span { position: absolute; z-index: 1; left: 32px; right: 96px; bottom: 32px; }
-.pcard__in:has(a:focus-visible) { outline: 2px solid var(--foco); outline-offset: 4px; }
-.pcard__ir { right: 32px; bottom: 26px; isolation: isolate; overflow: hidden; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--white); color: var(--p700); transition: color var(--t1) var(--ease); }
-.pcard__ir::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(var(--p500) 26.47%, var(--p700) 100%); opacity: 0; transition: opacity var(--t2) var(--ease); }
-.pcard__ir svg { stroke-width: 2; transition: transform var(--t2) var(--ease); }
-.pcard__in:hover .pcard__foto { transform: scale(1.04); }
-/* Como en Servicios: al pasar el mouse (o con el foco en la tarjeta), la foto aparece en su color original */
-.pcard__in .pcard__color { opacity: 0; transition: opacity var(--t3) var(--ease), transform var(--t3) var(--ease); }
-.pcard__in:hover .pcard__color, .pcard__in:focus-within .pcard__color { opacity: 1; }
-.pcard__in:hover .pcard__ir { color: var(--white); }
-.pcard__in:hover .pcard__ir::before { opacity: 1; }
-.pcard__in:hover .pcard__ir svg { transform: translate(2px, -2px); }
+/* ---- 1.3 PRODUCTOS (02-12, Figma 437:8 y 415:67) ----
+   Una pantalla por producto, en carrusel. Panel de 1660 × 820 a 130 px de los bordes en 1920 × 1080; el marco de vidrio
+   (blanco al 25 %) rodea el panel en L: el hueco de arriba a la izquierda lleva el título y lo traza script.js según la tarjeta.
+   La tarjeta (blanca al 75 %) va abajo a la izquierda y el mockup a la derecha, saliéndose un poco del panel. */
+.prd { position: relative; isolation: isolate; overflow: hidden; background: #f7f5fb;
+  /* Un solo margen para los cuatro lados (02-12): 130 px en 1920 × 1080; se achica con el ancho (6,771 vw) o con el alto,
+     lo que llegue antes, para que el panel (722 px de alto como mínimo) entre en la pantalla */
+  --i: clamp(24px, min(calc(6.771 * var(--vw, 1vw)), calc((100 * var(--vh, 1vh) - 722px) / 2)), 130px);
+  padding: var(--i); }
+.prd__fondos { position: absolute; inset: 0; z-index: -2; }
+.prd__fondo { position: absolute; inset: 0; opacity: 0; transition: opacity var(--t3) var(--ease); }
+.prd__fondo.is-on { opacity: 1; }
+/* Manchas (02-12): elipses moradas muy desenfocadas que derivan despacio, cambian de proporción y giran, como las del hero.
+   Cada una con su ritmo; se pausan fuera de pantalla (script.js) y quietas con «reducir movimiento» */
+.prd__mancha { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); border-radius: 50%; background: var(--p700); opacity: var(--o);
+  filter: blur(calc(4.5 * var(--vw, 1vw))); transform: translate(-50%, -50%); will-change: transform; animation: prd-a 26s var(--ease-io) infinite alternate; }
+.prd__mancha:nth-child(2) { animation-name: prd-b; animation-duration: 34s; animation-delay: -9s; }
+.prd__mancha:nth-child(3) { animation-name: prd-c; animation-duration: 30s; animation-delay: -17s; }
+.prd__mancha:nth-child(4) { animation-name: prd-b; animation-duration: 40s; animation-delay: -23s; animation-direction: alternate-reverse; }
+.prd.is-quieto .prd__mancha { animation-play-state: paused; }
+@keyframes prd-a { from { transform: translate(-50%, -50%) rotate(0deg) scale(1, 1); }
+  50% { transform: translate(calc(-50% + 4 * var(--vw, 1vw)), calc(-50% - 3 * var(--vw, 1vw))) rotate(10deg) scale(1.12, .9); }
+  to { transform: translate(calc(-50% - 3 * var(--vw, 1vw)), calc(-50% + 2.5 * var(--vw, 1vw))) rotate(-8deg) scale(.9, 1.1); } }
+@keyframes prd-b { from { transform: translate(-50%, -50%) rotate(0deg) scale(1, 1); }
+  50% { transform: translate(calc(-50% - 5 * var(--vw, 1vw)), calc(-50% + 2 * var(--vw, 1vw))) rotate(-12deg) scale(.88, 1.12); }
+  to { transform: translate(calc(-50% + 3 * var(--vw, 1vw)), calc(-50% + 3.5 * var(--vw, 1vw))) rotate(6deg) scale(1.1, .92); } }
+@keyframes prd-c { from { transform: translate(-50%, -50%) rotate(0deg) scale(1, 1); }
+  50% { transform: translate(calc(-50% + 2.5 * var(--vw, 1vw)), calc(-50% + 4 * var(--vw, 1vw))) rotate(14deg) scale(1.14, .94); }
+  to { transform: translate(calc(-50% - 4 * var(--vw, 1vw)), calc(-50% - 2 * var(--vw, 1vw))) rotate(-6deg) scale(.92, 1.08); } }
+/* Grano fino sobre las manchas (como el del hero) */
+.prd__fondos::after { content: ""; position: absolute; inset: 0; opacity: .09; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Cfilter id=%27g%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.9%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23g)%27/%3E%3C/svg%3E"); }
+.prd__marco { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.prd__marco path { fill: rgb(255 255 255 / .3); fill-rule: evenodd; stroke: none; }
+/* Desenfoque de fondo de 25 en Figma; script.js recorta el svg con la misma forma del marco */
+.prd__marco { -webkit-backdrop-filter: blur(12.5px); backdrop-filter: blur(12.5px); }
+.prd__panel { position: relative; container-type: size; height: max(722px, calc(100 * var(--vh, 1vh) - 2 * var(--i))); }
+.prd__titulo { position: absolute; left: 0; top: 0; width: 474px; margin: 0;
+  background: linear-gradient(90deg, #1f0b3f, var(--p700)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.prd__slides { position: absolute; inset: 0; }
+/* Transición entre productos (03-12): el que sale se desvanece subiendo un poco (250 ms) y el que entra aparece por partes:
+   el texto sube línea por línea y el mockup llega desde la derecha (las ventanas de Vicidial, una tras otra).
+   El fondo de la tarjeta, las barras y el botón son iguales en los dos productos: se cambian sin animación y la tarjeta se ve quieta */
+.prd__slide { position: absolute; inset: 0; visibility: hidden; transition: visibility 0s linear 700ms; }
+.prd__slide.is-on { visibility: visible; transition: none; }
+.prd__slide:not(.is-on) .prd__card { background: transparent; }
+.prd__slide:not(.is-on) .prd__puntos, .prd__slide:not(.is-on) .prd__card .btn { opacity: 0; }
+.prd__nombre, .prd__bajada, .prd__lista li { --k: 0; }
+.prd__bajada { --k: 1; } .prd__lista li:nth-child(1) { --k: 2; } .prd__lista li:nth-child(2) { --k: 3; } .prd__lista li:nth-child(3) { --k: 4; }
+.prd__slide.is-on :is(.prd__nombre, .prd__bajada, .prd__lista li) { animation: prd-sube 700ms var(--ease) calc(250ms + var(--k) * 70ms) both; }
+/* La salida también es una animación: al quitar la de entrada, Chrome no hace la transición y el texto desaparecería de golpe */
+.prd__slide:not(.is-on) :is(.prd__nombre, .prd__bajada, .prd__lista li) { animation: prd-sale 250ms var(--ease) both; }
+.prd__slide.is-on .prd__mock--ds, .prd__slide.is-on .prd__mock--vd .prd__win { animation: prd-llega 1000ms var(--ease) 200ms both; }
+.prd__slide.is-on .prd__mock--vd .prd__win--2 { animation-delay: 330ms; }
+.prd__slide.is-on .prd__mock--vd .prd__win--3 { animation-delay: 460ms; }
+.prd__slide:not(.is-on) .prd__mock { animation: prd-se-va 450ms var(--ease) both; }
+@keyframes prd-sube { from { opacity: 0; translate: 0 16px; } }
+@keyframes prd-sale { to { opacity: 0; translate: 0 -10px; } }
+@keyframes prd-se-va { to { opacity: 0; translate: -32px 0; scale: .97; } }
+@keyframes prd-llega { from { opacity: 0; translate: 64px 0; scale: .97; } }
+.prd__card { position: absolute; left: 32px; bottom: 32px; z-index: 1; display: flex; flex-direction: column; width: 572px; min-height: 498px; padding: 32px; border-radius: 32px; background: rgb(255 255 255 / .8); }
+.prd__nombre { margin: 0; color: var(--p700); }
+.prd__bajada { margin: 16px 0 0; color: #1f0b3f; font: 500 20px/30px var(--text); }
+.prd__lista { display: grid; gap: 16px; margin: 26px 0 0; padding: 0; list-style: none; color: #5e5873; font: 400 16px/24px var(--text); }
+.prd__lista li { position: relative; padding-left: 20px; }
+.prd__lista li::before { content: ""; position: absolute; left: 0; top: 9px; width: 6px; height: 6px; border-radius: 3px; background: var(--p500); }
+.prd__lista strong { color: #1f0b3f; font-weight: 600; }
+.prd__puntos { display: flex; gap: 4px; margin-top: auto; padding-top: 32px; }
+.prd__puntos button { position: relative; overflow: hidden; width: 32px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: #bfbfbf; cursor: pointer; transition: width var(--t2) var(--ease), background-color var(--t2) var(--ease); }
+.prd__puntos button::before { content: ""; position: absolute; inset: -12px -4px; }   /* área táctil de 32 px de alto */
+/* La barra activa se llena en 30 s, como una barra de carga; al terminar pasa al otro producto (script.js).
+   Se detiene con el mouse encima del panel, con el foco de teclado dentro o con la sección fuera de pantalla */
+.prd__puntos button[aria-current="true"] { background: rgb(91 33 182 / .2); cursor: default; }
+.prd__puntos button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--p700); transform: scaleX(0); transform-origin: left; }
+.prd__slide.is-on .prd__puntos button[aria-current="true"]::after { animation: prd-carga 30s linear forwards; }
+.prd.is-quieto .prd__puntos button::after, .prd__panel:hover .prd__puntos button::after, .prd:has(:focus-visible) .prd__puntos button::after { animation-play-state: paused; }
+@keyframes prd-carga { to { transform: scaleX(1); } }
+.prd__puntos button:not([aria-current="true"]):hover { background: var(--p500); }
+.prd__puntos button:focus-visible { outline: 2px solid var(--p700); outline-offset: 2px; }
+.prd__card .btn { align-self: flex-start; margin-top: 32px; }
+/* Mockups: caja de 1000 px en 1920 (Data Scan en x 720 e y 110 del panel; Vicidial en x 690 e y 60), centrada en el alto */
+.prd__mock { position: absolute; top: 50%; container-type: inline-size; transform: translateY(calc(-50% + var(--dy))); }
+/* En paneles más angostos (laptop) el mockup se acerca a la tarjeta: 720 px en 1660 de panel, 644 como mínimo */
+/* El ancho también se limita por el alto del panel (cqh), para que en pantallas muy anchas el mockup no se salga por arriba y por abajo */
+.prd__mock--ds { --ml: clamp(644px, calc(604px + (100% - 1245px) * .2795), 720px); left: var(--ml); width: min(calc(100% - var(--ml) + 60px), calc((100cqh - 140px) * 1.5625)); --dy: 20px; }
+.prd__mock--vd { --ml: clamp(636px, calc(604px + (100% - 1245px) * .2072), 690px); left: var(--ml); width: min(calc(100% - var(--ml) + 30px), calc((100cqh - 90px) * 1.3717)); --dy: 15px; aspect-ratio: 1000 / 729; }
+.prd__win { display: block; width: 100%; height: auto; border-radius: 1.6cqw; box-shadow: 0 3.2cqw 8cqw rgb(31 11 63 / .18); }
+.prd__mock--vd .prd__win { position: absolute; border-radius: 1.2cqw; box-shadow: 0 2.8cqw 7.2cqw rgb(31 11 63 / .18); }
+.prd__win--1 { left: 21%; top: 0; width: 76%; }
+.prd__win--2 { left: 9%; top: 17.833%; width: 88%; }
+.prd__win--3 { left: 0; top: 38.409%; width: 100%; }
+/* Productos por debajo de 1200 (1024 a 1199, tablet en proporción de 768 y celular): sin el panel en L.
+   Título arriba, y en cada producto la tarjeta y debajo el mockup a todo el ancho. Los dos productos ocupan la misma celda,
+   así la sección no salta de alto al cambiar */
+@media (max-width: 1199px) {
+  .prd { padding: var(--pad) 0; }
+  .prd__marco { display: none; }
+  .prd__panel { container-type: normal; width: min(1440px, 100% - 48px); height: auto; margin-inline: auto; }
+  .prd__titulo { position: static; width: auto; max-width: 474px; }
+  .prd__slides { position: relative; display: grid; margin-top: 40px; }
+  .prd__slide { position: relative; inset: auto; grid-area: 1 / 1; display: flex; flex-direction: column; gap: 40px; }
+  .prd__card { position: relative; left: auto; bottom: auto; width: auto; min-height: 0; }
+  .prd__mock { position: relative; top: auto; left: auto; right: auto; width: 100%; transform: none; }
+  /* Tablet: el texto de la tarjeta no pasa de unos 70 caracteres por línea */
+  .prd__bajada, .prd__lista { max-width: 600px; }
+}
+/* 1024–1199 (03-12): dos columnas sin el marco en L; tarjeta a la izquierda y mockup a la derecha, centrados en alto */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .prd__slide { display: grid; grid-template-columns: minmax(0, 43%) minmax(0, 1fr); gap: 40px; align-items: center; }
+  .prd__card { min-height: 0; }
+}
+@media (max-width: 559px) {
+  .prd__slide { gap: 32px; }
+  .prd__card { padding: 24px; border-radius: 24px; }
+  .prd__nombre { font-size: 24px; line-height: 32px; }
+  .prd__bajada { font-size: 18px; line-height: 28px; }
+  .prd__card .btn { align-self: stretch; }
+}
 
 /* ---- 1.4 Casos ---- */
 .casos { position: relative; isolation: isolate; overflow: hidden; background: var(--p100); padding: var(--pad) 0; }
@@ -471,7 +554,7 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 /* ---- 900 a 1199 ---- */
 @media (max-width: 1199px) {
   .hero .display { font-size: 44px; line-height: 48px; }
-  .prod .h1, .contacto .h1 { font-size: 44px; line-height: 52px; }
+  .prd .h1, .contacto .h1 { font-size: 44px; line-height: 52px; }
   .nos__grid { column-gap: 48px; }
   .scard__in { padding: 20px 20px 0; }
   .scard__foto { margin-inline: -20px; }
@@ -495,7 +578,7 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   :root { --pad: 72px; }
   html { scroll-padding-top: 80px; }
   .display, .hero .display { font-size: clamp(34px, calc(10.4 * var(--vw, 1vw)), 44px); line-height: 1.1; }
-  .h1, .prod .h1, .contacto .h1 { font-size: 36px; line-height: 44px; }
+  .h1, .prd .h1, .contacto .h1 { font-size: 36px; line-height: 44px; }
   .h2, .sol__row .h2 { font-size: 28px; line-height: 36px; }
   .h3 { font-size: 22px; line-height: 30px; }
   .h4 { font-size: 18px; line-height: 26px; }
@@ -543,11 +626,6 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .scard__lista { margin-bottom: 32px; }
   .scard h3 { min-height: 0; max-width: none !important; }
 
-  .prod__in { height: auto; padding: var(--pad) 0; }
-  .prod__title { position: static; }
-  .prod__cards { position: static; display: grid; gap: 16px; margin-top: 40px; }
-  .pcard { position: static; width: auto; scroll-margin-top: 0; }
-  .pcinta { display: none; }
   .cinta { opacity: .6; }
   .hero__sub::before { margin-bottom: 16px; }
   .contacto__grid { display: block; }
@@ -575,14 +653,6 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .scard__in { min-height: 0; }
   /* Foto con la proporción de escritorio (324 × 255): así el cuarto de círculo se ve redondo y no estirado */
   .scard__foto { aspect-ratio: 324 / 255; }
-  /* Productos con la estructura de tablet: título centrado y las tres tarjetas apiladas a todo el ancho, sin el recorrido con la cinta */
-  .prod__in { height: auto; padding: 72px 0; }
-  .prod__title { position: static; }
-  /* Dos tarjetas arriba y la tercera abajo, centrada y del mismo tamaño: a todo el ancho medían 1064 × 709 cada una */
-  .prod__cards { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
-  .pcard { position: static; width: auto; scroll-margin-top: 0; }
-  .pcard--3 { grid-column: 1 / -1; justify-self: center; width: calc(50% - 12px); }
-  .pcinta { display: none; }
   /* Nosotros con la estructura de tablet: título y texto arriba, video a todo el ancho, misión y visión en dos columnas
      con divisor y el carrusel de tres valores (script.js). Sin la sección fija de escritorio */
   .nos__head { display: block; }
@@ -655,10 +725,6 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .footer__legal a { display: flex; align-items: center; min-height: 44px; }
   .valores { gap: 24px; }
   .sol__cards { grid-template-columns: 1fr; }
-  .pcard { aspect-ratio: auto; height: 480px; }
-  .pcard--1 .pcard__foto { object-position: 33% 50%; }
-  .pcard__in h3 span { left: 24px; right: 88px; }
-  .pcard__ir { right: 24px; }
   .logos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   /* ---- Celular (Figma «Inicio · Móvil 425», 379:8, 01-12). Medidas del frame de 425, escaladas con el ancho ---- */
@@ -702,8 +768,8 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .js .rv, .js .line > span, .js .hero__sub, .js .hero__btns { opacity: 1; transform: none; }
-  .prod__title { position: static; }
-  .logo-c:hover, .btn:hover, .play:hover, .scard__in:hover, .scard__in:hover img, .pcard__in:hover .pcard__foto, .pcard__in:hover .pcard__ir svg, .scard__lista a:hover svg, .video:hover .video__foto, .btn--line:hover .arrow { transform: none; }
+  .prd__puntos button[aria-current="true"]::after { transform: none; }   /* sin rotación automática: la barra activa, llena */
+  .logo-c:hover, .btn:hover, .play:hover, .scard__in:hover, .scard__in:hover img, .scard__lista a:hover svg, .video:hover .video__foto, .btn--line:hover .arrow { transform: none; }
 }
 
 /* ---- Ventanas bajas (laptops): header más arriba ---- */

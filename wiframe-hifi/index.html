@@ -78,9 +78,8 @@
               <svg class="chev" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <ul class="drop__panel" id="sub-productos">
-              <li><a href="#p-datascan">Datascan</a></li>
-              <li><a href="#p-comercial">WYA Comercial</a></li>
-              <li><a href="#p-pedidos">WYA Pedidos y Punto de Venta</a></li>
+              <li><a href="#p-datascan">Data Scan</a></li>
+              <li><a href="#p-vicidial">Vicidial</a></li>
             </ul>
           </div>
           <a class="nav__link" href="#casos">Casos y Clientes</a>
@@ -141,36 +140,72 @@
     </section>
     </div>
 
-    <!-- 1.3 PRODUCTOS (135:2560) · BLOQUE AISLADO
-         Mecánica por confirmar: título fijo al centro y tarjetas que pasan por encima.
-         Para cambiar el bloque, editar solo esta parte y la sección PRODUCTOS de styles.css. -->
-    <section class="prod" id="productos" aria-labelledby="t-prod">
-      <div class="wrap prod__in">
-        <h2 class="h1 prod__title" id="t-prod">Plataformas listas para<br>implementar</h2>
-        <!-- Cintas entre tarjetas: salen de una y entran en la siguiente al bajar (cinta.js) -->
-        <canvas class="pcinta" data-pcinta="0" aria-hidden="true"></canvas>
-        <canvas class="pcinta" data-pcinta="1" aria-hidden="true"></canvas>
-        <canvas class="pcinta" data-pcinta="2" aria-hidden="true"></canvas>
-        <ul class="prod__cards">
-          <li class="pcard pcard--1" id="p-datascan"><article class="pcard__in rv">
-            <img class="pcard__foto" src="assets/img/p1.jpg" width="1324" height="882" alt="" loading="lazy">
-            <img class="pcard__foto pcard__color" src="assets/img/p1-color.jpg" width="1324" height="882" alt="" loading="lazy">
-            <h3 class="h3"><a href="#" data-pendiente><span>Datascan</span></a></h3>
-            <span class="pcard__ir" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 7h10v10M7 17 17 7"/></svg></span>
-          </article></li>
-          <li class="pcard pcard--2" id="p-comercial"><article class="pcard__in rv">
-            <img class="pcard__foto" src="assets/img/p2.jpg" width="1324" height="882" alt="" loading="lazy">
-            <img class="pcard__foto pcard__color" src="assets/img/p2-color.jpg" width="1324" height="882" alt="" loading="lazy">
-            <h3 class="h3"><a href="#" data-pendiente><span>WYA Comercial</span></a></h3>
-            <span class="pcard__ir" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 7h10v10M7 17 17 7"/></svg></span>
-          </article></li>
-          <li class="pcard pcard--3" id="p-pedidos"><article class="pcard__in rv">
-            <img class="pcard__foto" src="assets/img/p3.jpg" width="1324" height="882" alt="" loading="lazy">
-            <img class="pcard__foto pcard__color" src="assets/img/p3-color.jpg" width="1324" height="882" alt="" loading="lazy">
-            <h3 class="h3"><a href="#" data-pendiente><span>WYA Pedidos y Punto de Venta</span></a></h3>
-            <span class="pcard__ir" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 7h10v10M7 17 17 7"/></svg></span>
-          </article></li>
-        </ul>
+    <!-- 1.3 PRODUCTOS (02-12, Figma 437:8 Data Scan y 415:67 Vicidial). Dos productos, uno por pantalla, en un carrusel:
+         los puntos de la tarjeta cambian de producto (también las flechas del teclado y el deslizamiento en pantallas táctiles).
+         Fondo: manchas moradas en movimiento (en Figma, la foto de referencia desenfocada) y un marco de vidrio blanco al 25 % alrededor del panel en L.
+         Mockups: Data Scan es una pantalla de ejemplo con datos ficticios; Vicidial son capturas reales de la plataforma con el usuario,
+         la sesión y la IP del servidor desenfocados (exportados así de Figma, sin los datos originales). -->
+    <section class="prd" id="productos" aria-labelledby="t-prod" aria-roledescription="carrusel" data-prd>
+      <!-- Manchas moradas desenfocadas que derivan despacio, como las del hero. Siguen las sombras de las fotos de referencia de Figma:
+           Data Scan, la sala de servidores (gabinete a la izquierda, racks al centro y a la derecha, cables del techo);
+           Vicidial, el escritorio (teléfono, sillas y techo). Posición y tamaño en % de la sección (--x, --y, --w, --h) -->
+      <div class="prd__fondos" aria-hidden="true">
+        <div class="prd__fondo is-on" data-i="0">
+          <span class="prd__mancha" style="--x:13%;--y:46%;--w:24%;--h:46%;--o:.24"></span>
+          <span class="prd__mancha" style="--x:50%;--y:52%;--w:44%;--h:34%;--o:.3"></span>
+          <span class="prd__mancha" style="--x:85%;--y:51%;--w:16%;--h:36%;--o:.2"></span>
+          <span class="prd__mancha" style="--x:57%;--y:27%;--w:74%;--h:22%;--o:.14"></span>
+        </div>
+        <div class="prd__fondo" data-i="1">
+          <span class="prd__mancha" style="--x:42%;--y:78%;--w:22%;--h:30%;--o:.3"></span>
+          <span class="prd__mancha" style="--x:26%;--y:62%;--w:20%;--h:22%;--o:.22"></span>
+          <span class="prd__mancha" style="--x:61%;--y:10%;--w:34%;--h:24%;--o:.22"></span>
+          <span class="prd__mancha" style="--x:67%;--y:42%;--w:9%;--h:34%;--o:.16"></span>
+        </div>
+      </div>
+      <svg class="prd__marco" aria-hidden="true" focusable="false"><path data-prd-marco/></svg>
+      <div class="prd__panel" data-prd-panel>
+        <h2 class="h1 prd__titulo" id="t-prod">Plataformas listas para implementar</h2>
+        <div class="prd__slides">
+          <article class="prd__slide is-on" id="p-datascan" aria-roledescription="diapositiva" aria-label="1 de 2: Data Scan" data-i="0">
+            <div class="prd__card">
+              <h3 class="h3 prd__nombre">Data Scan</h3>
+              <p class="prd__bajada">Valida personas y empresas antes de vender, prestar o cobrar.</p>
+              <ul class="prd__lista">
+                <li><strong>Consulta persona:</strong> perfil del prospecto e indicadores de su situación financiera.</li>
+                <li><strong>Consulta empresa:</strong> situación operativa y canales de contacto.</li>
+                <li><strong>Fuentes públicas:</strong> SUNAT, SBS, SUNARP y más, en un solo lugar.</li>
+              </ul>
+              <div class="prd__puntos" role="group" aria-label="Elegir producto">
+                <button type="button" aria-label="Data Scan" aria-current="true" data-ir="0"></button><button type="button" aria-label="Vicidial" data-ir="1"></button>
+              </div>
+              <a class="btn" href="#contacto">Solicita una demo</a>
+            </div>
+            <div class="prd__mock prd__mock--ds">
+              <img class="prd__win" src="assets/img/productos/mockups/datascan.png" width="2000" height="1280" alt="Pantalla de ejemplo de Data Scan: consulta de una persona con su perfil validado, calificación SBS, entidades reportadas y la calificación de los últimos 12 meses. Datos ficticios." loading="lazy">
+            </div>
+          </article>
+          <article class="prd__slide" id="p-vicidial" aria-roledescription="diapositiva" aria-label="2 de 2: Vicidial" data-i="1">
+            <div class="prd__card">
+              <h3 class="h3 prd__nombre">Vicidial</h3>
+              <p class="prd__bajada">Central Asterisk con Vicidial para campañas de llamadas y atención al cliente.</p>
+              <ul class="prd__lista">
+                <li><strong>Pantalla del agente:</strong> datos del cliente, guion y acciones de la llamada en un solo lugar.</li>
+                <li><strong>Teléfono web:</strong> el agente llama desde el navegador, sin equipos adicionales.</li>
+                <li><strong>Control de la llamada:</strong> grabación, pausa, transferencia y conferencia.</li>
+              </ul>
+              <div class="prd__puntos" role="group" aria-label="Elegir producto">
+                <button type="button" aria-label="Data Scan" data-ir="0"></button><button type="button" aria-label="Vicidial" aria-current="true" data-ir="1"></button>
+              </div>
+              <a class="btn" href="#contacto">Solicita una demo</a>
+            </div>
+            <div class="prd__mock prd__mock--vd">
+              <img class="prd__win prd__win--1" src="assets/img/productos/mockups/vicidial-login.png" width="1520" height="590" alt="" loading="lazy">
+              <img class="prd__win prd__win--2" src="assets/img/productos/mockups/vicidial-agente.png" width="1760" height="896" alt="" loading="lazy">
+              <img class="prd__win prd__win--3" src="assets/img/productos/mockups/vicidial-telefono.png" width="2000" height="898" alt="Capturas de Vicidial: inicio de sesión de la campaña, pantalla del agente con la información del cliente y teléfono web con teclado y llamada en curso." loading="lazy">
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -335,8 +370,8 @@
         </nav>
         <nav class="footer__prod" aria-labelledby="f-prod">
           <h2 class="h4" id="f-prod">Productos</h2>
-          <!-- En Figma el segundo es «Producto2» (provisional): aquí van los productos de la sección Productos -->
-          <ul class="footer__grupo"><li><a class="footer__cat" href="#p-datascan">Datascan</a></li><li><a class="footer__cat" href="#p-comercial">WYA Comercial</a></li><li><a class="footer__cat" href="#p-pedidos">WYA Pedidos y Punto de Venta</a></li></ul>
+          <!-- 02-12: los dos productos de la sección Productos -->
+          <ul class="footer__grupo"><li><a class="footer__cat" href="#p-datascan">Data Scan</a></li><li><a class="footer__cat" href="#p-vicidial">Vicidial</a></li></ul>
         </nav>
         <nav class="footer__emp" aria-label="Empresa">
           <ul><li><a class="h4" href="#casos">Casos y Clientes</a></li><li><a class="h4" href="#nosotros">Nosotros</a></li></ul>
