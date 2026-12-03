@@ -152,30 +152,28 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 /* El hero ocupa la pantalla completa (Figma 135:2430, 1080 de alto) y Servicios ya no se asoma.
    El bloque de texto va centrado en la vertical (a 1080: título en y 362, botones hasta y 718) */
 .hero { display: flex; flex-direction: column; color: var(--white); min-height: calc(100 * var(--vh, 1vh)); min-height: calc(100 * var(--svh, 1svh)); }
-.hero::before { content: ""; flex: 1 0 0; min-height: 128px; }   /* deja libre la altura del menú */
+.hero::before { content: ""; flex: 1 0 98px; min-height: 128px; }   /* deja libre la altura del menú: el bloque queda centrado entre el pie del menú (y 98) y el final de la pantalla, como en Figma (Frame 227 en y 405) */
 .hero::after { content: ""; flex: 1 0 0; min-height: 48px; }
 .hero > .wrap { flex: none; }
 .hero__grid > div { max-width: 710px; }   /* una columna: título, línea, subtítulo y botones (el subtítulo no se escala: 2 renglones) */
 /* --k escala la composición del hero como el frame de Figma (1 = 1920×1080). script.js la calcula con el alto de la ventana
    y el ancho del contenido; así, en ventanas más bajas, títulos, espacios y la captura bajan juntos y no se aprietan */
 .hero { --k: 1; }
-.hero .display { font-size: max(44px, calc(72px * var(--k))); line-height: 1.056; }
+.hero .display { font-size: max(44px, min(65px, calc(75px * var(--k)))); line-height: .985; }   /* (03-12) Figma 488:58: 65/64 px en 3 líneas; tope de 65 px para que «tecnológicas integrales» no pase de los 710 px del subtítulo */
 .line { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; white-space: nowrap; }
 .line > span { display: block; }
-.hero__btns { margin-top: calc(32px * var(--k)); }
+.hero__btns { margin-top: calc(64px * var(--k)); }   /* (03-12) Figma 457:14: 64 entre subtítulo y botones */
 .hero__sub { color: var(--g100); }
 
 .hero__slides { position: relative; }
-/* Línea morada de 64 × 4 a 16 px del título y a 32 px del subtítulo (Rectangle 4, 295:190, #5B21B6) */
-.hero__sub { margin-top: calc(16px * var(--k)); }
-.hero__sub::before { content: ""; display: block; width: 64px; height: 4px; margin-bottom: calc(32px * var(--k)); background: var(--p700); }
+/* (03-12) El usuario quitó la línea morada del título en Figma (295:190): 32 px entre título y subtítulo (Frame 227, 457:15) */
+.hero__sub { margin-top: calc(32px * var(--k)); }
 
 /* ---- 1.2 Servicios (Frame 36, 299:204): sección completa bajo el hero, sobre el fondo de la portada (130 px arriba y abajo) ---- */
 .sol { color: var(--white); padding: var(--pad) 0; }
 .sol__row { display: flex; align-items: flex-start; justify-content: space-between; gap: 32px; min-height: var(--fila); }
 .sol__row .h2 { white-space: nowrap; }
-/* Línea morada de 64 × 4 a 16 px del título, como la del hero (302:269) */
-.sol__row .h2::after { content: ""; display: block; width: 64px; height: 4px; margin-top: 16px; background: var(--p700); }
+/* (03-12) Sin línea morada bajo el título: el usuario la quitó en Figma (302:269), igual que la del hero */
 .rul { display: flex; align-items: flex-start; gap: 8px; min-width: 0; max-width: 710px; color: var(--white); }   /* Frame 38: 710 px, 2 renglones a 1920 */
 /* 299:208: morada y alineada con el primer renglón (centrada en sus 32 px de alto), no con el bloque entero */
 .rul__chev { flex: none; margin-top: 7.5px; margin-top: calc((1lh - 17px) / 2); stroke: var(--p700); stroke-width: 2.3; }
@@ -618,6 +616,8 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .js .hero__sub, .js .hero__btns { opacity: 0; transform: translateY(16px); transition: opacity var(--t3) var(--ease) var(--d, 0ms), transform var(--t3) var(--ease) var(--d, 0ms); }
 .js .is-loaded .line > span, .js .is-loaded .hero__sub, .js .is-loaded .hero__btns { opacity: 1; transform: none; }
 .line:nth-child(2) > span { --d: 120ms; }
+.line:nth-child(3) > span { --d: 200ms; }
+.hero__tono { color: #c4b5fd; }   /* (03-12) «Transformamos el futuro» en lila (antes #EBE3FB, casi igual al blanco); el resto en blanco */
 .hero__sub { --d: 300ms; }
 .hero__btns { --d: 420ms; }
 
@@ -710,7 +710,6 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .scard h3 { min-height: 0; max-width: none !important; }
 
   .cinta { opacity: .6; }
-  .hero__sub::before { margin-bottom: 16px; }
   .contacto__grid { display: block; }
   .form { margin-top: 48px; padding: 40px 24px; }
   .form__campos { grid-template-columns: 1fr; gap: 24px; }
@@ -773,7 +772,6 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .hero .display { font-size: min(72px, calc(9.375 * var(--vw, 1vw))); line-height: 1.056; letter-spacing: -.02em; }
   .hero__sub, .hero__btns { width: min(406px, 100%); margin-left: auto; }
   .hero__sub { margin-top: 64px; }
-  .hero__sub::before { margin-bottom: 16px; }
   .cinta { opacity: 1; }
 
   /* Servicios: títulos de las tarjetas en dos líneas; tarjetas de 352 × 476 (la foto se recorta abajo si hay tres servicios) */
@@ -830,7 +828,7 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
      Si el contenido no cabe (pantallas muy bajas), el hero crece en vez de cortar. Título y márgenes se ajustan también al alto */
   .hero { display: flex; flex-direction: column; min-height: calc(100 * var(--svh, 1svh)); padding: clamp(88px, calc(13 * var(--svh, 1svh)), 104px) 0 clamp(24px, calc(5 * var(--svh, 1svh)), 40px); }
   .hero > .wrap.hero__slides, .hero #slide-1, .hero .hero__grid, .hero .hero__grid > div { display: flex; flex-direction: column; flex: 1 0 auto; }
-  .hero .display { font-size: min(41px, calc(9.647 * var(--vw, 1vw)), calc(5.6 * var(--svh, 1svh))); line-height: 1.18; letter-spacing: -.0215em; margin-bottom: 40px; }
+  .hero .display { font-size: min(36px, calc(8.47 * var(--vw, 1vw)), calc(4.92 * var(--svh, 1svh))); line-height: 1.18; letter-spacing: -.0215em; margin-bottom: 40px; }
   /* (03-12) Vuelve la adaptación al alto del 02-12, a pedido: la bajada y los botones quedan abajo, siempre a la vista */
   .hero__sub { margin-top: auto; }   /* empuja bajada y botones al pie de la pantalla */
   .hero__btns { margin-top: clamp(16px, calc(3 * var(--svh, 1svh)), 24px); }
