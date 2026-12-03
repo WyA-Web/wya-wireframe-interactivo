@@ -587,7 +587,9 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .footer__cat { color: var(--white); }
 .footer__emp .footer__grupo { margin-top: 16px; }
 .footer__contacto .datos { gap: 12px; margin-top: 16px; font-size: 16px; line-height: 26px; }
-.footer__contacto .datos span { min-width: 0; overflow-wrap: anywhere; }   /* si aun así no cabe, corta el correo en vez de salirse */
+/* (03-12) El correo baja de línea después de la @ (<wbr> en el HTML) si no cabe, como a 320 px en la tarjeta de Contacto; si aun así
+   no cabe, se corta en vez de salirse. Vale para la tarjeta y el pie */
+.datos span { min-width: 0; overflow-wrap: anywhere; }
 .footer a { transition: color var(--t1) var(--ease), opacity var(--t1) var(--ease); }
 .footer__grupo a:hover, .footer__bar a:hover, .footer__emp a:hover { color: var(--white); opacity: .8; }
 .footer__bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; margin-top: 64px; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / .16); }
