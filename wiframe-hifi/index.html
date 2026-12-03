@@ -96,7 +96,6 @@
               <li><a href="#p-vicidial">Vicidial</a></li>
             </ul>
           </div>
-          <a class="nav__link" href="#casos">Clientes</a>
           <a class="nav__link" href="#nosotros">Nosotros</a>
           <a class="nav__link" href="#contacto">Contacto</a>
         </nav>
@@ -196,11 +195,12 @@
               </div>
               <a class="btn" href="#contacto">Solicita una demo</a>
             </div>
-            <!-- (03-12) Capturas reales de Data Scan en ventanas, como las de Vicidial. Los datos personales (foto, firma, huellas,
-                 nombre, DNI, fechas, ubicación y padres) van borrosos; el histórico SBS no identifica a nadie -->
-            <div class="prd__mock prd__mock--vd">
-              <img class="prd__win prd__win--2" src="assets/img/productos/mockups/datascan-persona.png" width="1760" height="896" alt="">
-              <img class="prd__win prd__win--3" src="assets/img/productos/mockups/datascan-sbs.png" width="2000" height="898" alt="Capturas de Data Scan: consulta de una persona, con sus datos personales difuminados, e histórico crediticio SBS mes a mes con la calificación de cada entidad.">
+            <!-- (03-12) Capturas reales de Data Scan en tres ventanas en cascada. Los datos personales (foto, firma, huellas, nombre,
+                 DNI, fechas, ubicación, padres, correo, celulares y familiares) van borrosos; el histórico SBS no identifica a nadie -->
+            <div class="prd__mock prd__mock--vd prd__mock--3v" data-rotar>
+              <img class="prd__win" data-pos="0" src="assets/img/productos/mockups/datascan-persona.png" width="1760" height="896" alt="">
+              <img class="prd__win" data-pos="1" src="assets/img/productos/mockups/datascan-contactos.png" width="1760" height="896" alt="">
+              <img class="prd__win" data-pos="2" src="assets/img/productos/mockups/datascan-sbs.png" width="2000" height="898" alt="Capturas de Data Scan: consulta de una persona y de sus contactos y familiares, con los datos personales difuminados, e histórico crediticio SBS mes a mes con la calificación de cada entidad.">
             </div>
           </article>
           <article class="prd__slide" id="p-vicidial" aria-roledescription="diapositiva" aria-label="2 de 2: Vicidial" data-i="1">
@@ -217,9 +217,9 @@
               </div>
               <a class="btn" href="#contacto">Solicita una demo</a>
             </div>
-            <div class="prd__mock prd__mock--vd">
-              <img class="prd__win prd__win--2" src="assets/img/productos/mockups/vicidial-agente.png" width="1760" height="896" alt="" loading="lazy">
-              <img class="prd__win prd__win--3" src="assets/img/productos/mockups/vicidial-telefono.png" width="2000" height="898" alt="Capturas de Vicidial: pantalla del agente con la información del cliente y teléfono web con teclado y llamada en curso." loading="lazy">
+            <div class="prd__mock prd__mock--vd" data-rotar>
+              <img class="prd__win" data-pos="0" src="assets/img/productos/mockups/vicidial-agente.png" width="1760" height="896" alt="" loading="lazy">
+              <img class="prd__win" data-pos="1" src="assets/img/productos/mockups/vicidial-telefono.png" width="2000" height="898" alt="Capturas de Vicidial: pantalla del agente con la información del cliente y teléfono web con teclado y llamada en curso." loading="lazy">
             </div>
           </article>
         </div>
@@ -230,7 +230,8 @@
          Título cambiado el 30-11 (antes «Resultados en empresas reales»: prometía resultados que la franja no muestra).
          Tamaños con compensación óptica (30-11): misma área visual según la proporción de cada logo, un poco más
          para los finos (American Industries) y un poco menos para los macizos (Almpes, OYM) -->
-    <section class="casos" data-tono="claro" id="casos" aria-labelledby="t-casos">
+    <!-- (03-12) Sección oculta a pedido: se quitó del menú y del footer; para volver, borrar «hidden» y reponer los dos enlaces -->
+    <section class="casos" data-tono="claro" id="casos" aria-labelledby="t-casos" hidden>
       <div class="wrap">
         <p class="etq rv">Clientes</p>
         <h2 class="h2 rv" id="t-casos">Empresas que trabajan con nosotros</h2>
@@ -399,7 +400,7 @@
         <!-- (03-12, D14) «Empresa»: Clientes, Nosotros y Contacto como enlaces normales (antes dos títulos sueltos sin nada debajo) -->
         <nav class="footer__emp footer__plegable" aria-labelledby="f-emp">
           <h2 class="h4" id="f-emp">Empresa</h2>
-          <ul class="footer__grupo"><li><a href="#casos">Clientes</a></li><li><a href="#nosotros">Nosotros</a></li><li><a href="#contacto">Contacto</a></li></ul>
+          <ul class="footer__grupo"><li><a href="#nosotros">Nosotros</a></li><li><a href="#contacto">Contacto</a></li></ul>
         </nav>
         <!-- (03-12, D14) Mismo bloque que la tarjeta de Contacto (D8) -->
         <div class="footer__contacto">

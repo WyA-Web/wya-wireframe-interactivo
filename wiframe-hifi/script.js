@@ -572,6 +572,31 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
     new IntersectionObserver(([e]) => prd.classList.toggle('is-quieto', !e.isIntersecting)).observe(prd);
     enL.addEventListener('change', trazar);
     trazar();
+    /* (03-12) Capturas que rotan (Data Scan y Vicidial): cada 6,5 s la ventana de adelante se desvanece y reaparece al fondo, y
+       las otras avanzan un puesto (el deslizamiento lo hace la transición de CSS, 1,4 s). Con clic, la ventana elegida pasa al frente.
+       Se detiene con el mouse encima, con la sección fuera de pantalla o con el otro producto.
+       Con movimiento reducido no rota sola y los cambios son sin animación */
+    $$('[data-rotar]', prd).forEach(mock => {
+      const wins = $$('.prd__win', mock), frente = wins.length - 1, slide = mock.closest('.prd__slide');
+      const pos = w => +w.dataset.pos;
+      let ocupado = false;
+      const conMouse = matchMedia('(hover: hover)');
+      // La ventana w salta a "destino" (0: al fondo, frente: adelante); las que estaban entre medio se corren un puesto
+      const saltar = async (w, destino) => {
+        if (ocupado || pos(w) === destino) return;
+        ocupado = true;
+        const p = pos(w), animar = !reduce.matches;
+        wins.forEach(o => { if (o === w) return; const q = pos(o); if (destino === 0 && q < p) o.dataset.pos = q + 1; if (destino === frente && q > p) o.dataset.pos = q - 1; });
+        let sale = null;
+        if (animar) { sale = w.animate([{ opacity: 1 }, { opacity: 0, scale: .98 }], { duration: 600, easing: 'cubic-bezier(.45, 0, .55, 1)', fill: 'forwards' }); await sale.finished; }
+        w.style.transition = 'none'; w.dataset.pos = destino; w.offsetWidth; w.style.transition = '';
+        if (animar) { w.animate([{ opacity: 0, scale: .98 }, { opacity: 1, scale: 1 }], { duration: 1000, easing: 'cubic-bezier(.25, 0, .25, 1)' }); sale.cancel(); }
+        setTimeout(() => { ocupado = false; }, animar ? 1000 : 0);
+      };
+      mock.addEventListener('click', e => { const w = e.target.closest('.prd__win'); if (w) saltar(w, frente); });
+      const activa = () => !reduce.matches && !(conMouse.matches && mock.matches(':hover')) && slide.classList.contains('is-on') && !prd.classList.contains('is-quieto') && !document.hidden;
+      setInterval(() => { if (activa()) saltar(wins.find(w => pos(w) === frente), 0); }, 6500);
+    });
   }
 
   window.__wyaListo = true;
