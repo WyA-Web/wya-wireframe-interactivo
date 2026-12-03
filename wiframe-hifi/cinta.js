@@ -161,16 +161,16 @@
     // La cinta y el anillo se ven nítidos y con grano en el render de Figma (el desenfoque de capa de 25 apenas suaviza el borde):
     // se dibujan a resolución completa (sin filtro: aplicado a cada círculo sería muy pesado) y con el grano encima
     const BLUR_MANCHA = 292 / 3;
-    /* (01-12) Tablet, 560 a 899 (Figma «Inicio · Tablet 768», 369:535): la cinta es la misma, girada 135° y sin escalar
+    /* (01-12) Tablet, 768 a 1023 (Figma «Inicio · Tablet 768», 369:535): la cinta es la misma, girada 135° y sin escalar
        (Frame 41 en 714,7; 1601,4 del frame de 768), que cruza del hero a Servicios; sin anillo; dos manchas a la izquierda.
        Las medidas son del frame de 768 y se escalan con el ancho */
-    const enTablet = matchMedia('(min-width: 560px) and (max-width: 1023px)');
+    const enTablet = matchMedia('(min-width: 768px) and (max-width: 1023px)');
     const AT = .70711, TAB = { tx: 714.69409, ty: 1601.38538, dx: 786.91937, dy: -275.26917 };   // dx, dy: Frame 41 en el hero de escritorio
     const aTablet = ([x, y], k) => { const u = x - TAB.dx, v = y - TAB.dy; return [k * (-AT * u + AT * v + TAB.tx), k * (-AT * u - AT * v + TAB.ty)]; };
     const MANCHAS_T = [[71, 114, 261, 264], [-477, 287, 673, 572]];   // x, y, ancho, alto en el frame de 768 (Group 1, 371:2034)
-    /* (01-12) Celular, menos de 560 (Figma «Inicio · Móvil 425», 379:8): la cinta girada 23,4° y al 48,9 % (ajuste exacto de los
+    /* (01-12) Celular, menos de 768 (Figma «Inicio · Móvil 425», 379:8): la cinta girada 23,4° y al 48,9 % (ajuste exacto de los
        601 círculos del blend contra los del hero de escritorio), círculos al 53 %; sin anillo; dos manchas a la izquierda */
-    const enCelularC = matchMedia('(max-width: 559px)');
+    const enCelularC = matchMedia('(max-width: 767px)');
     const MOV = { a: .448981, b: .194456, tx: -159.128, ty: -169.168, esc: .48928, sello: 77 / 145 };
     const aCelular = ([x, y], k) => [k * (MOV.a * x - MOV.b * y + MOV.tx), k * (MOV.b * x + MOV.a * y + MOV.ty)];
     const MANCHAS_M = [[44, 223, 260, 263], [-501, 395, 669, 568]];   // en el frame de 425 (Group 1, 381:4024)
@@ -399,6 +399,9 @@
     let gN = null, t0N = 0, ultN = -1e9;
     function medirN() {
       const W = pinN.clientWidth, H = pinN.clientHeight, o = pinN.getBoundingClientRect();
+      /* (03-12, error técnico 3) Si la sección mide 0 (oculta, o en un marco que se cierra), no se prepara nada: un lienzo de 0 × 0
+         hacía fallar drawImage. Cuando vuelve a tener tamaño, el ResizeObserver la mide de nuevo */
+      if (!W || !H) { gN = null; return; }
       const w = pinN.querySelector('.wrap').getBoundingClientRect(), hd = pinN.querySelector('.nos__head').getBoundingClientRect();
       const s = Math.min(1, Math.max(w.width / Z() / 1440, .55));
       const xi = (w.left - o.left) / Z() - 240 * s, oy = (hd.top - o.top) / Z() - 130 * s;   // el encabezado está en y 130 del frame
@@ -484,6 +487,7 @@
     const granoF = c2 => { const n = 128, cv = document.createElement('canvas'); cv.width = cv.height = n; const x = cv.getContext('2d'), d = x.createImageData(n, n); for (let i = 3; i < d.data.length; i += 4) d.data[i] = Math.random() * 64; x.putImageData(d, 0, 0); return c2.createPattern(cv, 'repeat'); };
     function medirC() {
       const W = secC.clientWidth, H = secC.clientHeight, o = secC.getBoundingClientRect();
+      if (!W || !H) { gC = null; return; }   // (03-12, error técnico 3) igual que en Nosotros
       const r = sel => { const b = secC.querySelector(sel).getBoundingClientRect(), z = Z(); return { l: (b.left - o.left) / z, r: (b.right - o.left) / z, t: (b.top - o.top) / z }; };
       const wrap = r('.contacto__grid'), form = r('.form');
       const s = Math.min(1, Math.max((wrap.r - wrap.l) / 1440, .55));

@@ -83,6 +83,7 @@ main:focus { outline: none; }
 }
 
 /* ---- Header ---- */
+.velo { display: none; }   /* (03-12) velo del menú: solo en tablet y celular */
 .header { position: fixed; z-index: 50; inset: 0 0 auto; color: var(--white); transition: transform var(--t2) var(--ease); }
 /* Barra fija: vidrio oscuro como los desplegables (tinte de tinta + desenfoque del fondo), con más tinte para que el texto
    blanco se lea también sobre secciones claras (contraste ≥ 6:1 sobre blanco) */
@@ -91,18 +92,22 @@ main:focus { outline: none; }
   -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3);
   opacity: 0; transition: opacity var(--t2) var(--ease); }
 /* (03-12) Sobre las secciones claras (data-tono="claro") la barra fija pasa a vidrio blanco con texto oscuro (script.js pone is-claro).
-   Con el menú del celular abierto sigue oscura, como el panel */
+   (03-12, tono del menú) Los desplegables y el menú del celular siguen el tono de la barra: claros sobre claro, oscuros sobre oscuro */
 .header { transition: transform var(--t2) var(--ease), color var(--t2) var(--ease); }
 .header::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity var(--t2) var(--ease);
   border-bottom: 1px solid rgb(31 11 63 / .08); background: rgb(255 255 255 / .72); -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3); }
-.header.is-claro:not(.is-open) { color: var(--ink); }
-.header.is-claro:not(.is-open)::after { opacity: 1; }
-.header.is-claro:not(.is-open)::before { opacity: 0; }
-.header.is-claro:not(.is-open) .logo, .header.is-claro:not(.is-open) .burger { color: var(--ink); }
-.header.is-claro:not(.is-open) .logo img { filter: brightness(0); opacity: .88; }
-.header.is-claro:not(.is-open) .chev { stroke: currentColor; }
+.header.is-fixed.is-claro { color: var(--ink); }
+.header.is-fixed.is-claro::after { opacity: 1; }
+.header.is-fixed.is-claro::before { opacity: 0; }
+.header.is-fixed.is-claro .logo, .header.is-fixed.is-claro .burger { color: var(--ink); }
+.header.is-fixed.is-claro .logo img { filter: brightness(0); opacity: .88; }
+.header.is-fixed.is-claro .chev { stroke: currentColor; }
 .header .logo img { transition: filter var(--t2) var(--ease); }
-.drop__panel { color: var(--white); }   /* el panel es oscuro aunque la barra esté clara */
+.drop__panel { color: var(--white); }
+/* Barra clara: desplegables de vidrio blanco con texto oscuro (antes quedaban oscuros bajo una barra blanca) */
+.header.is-fixed.is-claro .drop__panel { color: var(--ink); border-color: rgb(31 11 63 / .08); background: rgb(255 255 255 / .9); box-shadow: 0 16px 48px rgb(31 11 63 / .12); }
+.header.is-claro .drop__panel a:hover, .header.is-claro .drop__panel a:focus-visible { background: rgb(91 33 182 / .07); color: var(--ink); }
+.header.is-claro .drop__cat { color: var(--g500); }
 .header.is-fixed { transform: translateY(-34px); }
 .header.is-fixed::before { opacity: 1; }
 .header__row { position: relative; display: flex; align-items: center; height: 114px; padding: 50px 0 16px; }
@@ -315,7 +320,7 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .prd__slide { display: grid; grid-template-columns: minmax(0, 43%) minmax(0, 1fr); gap: 40px; align-items: center; }
   .prd__card { min-height: 0; }
 }
-@media (max-width: 559px) {
+@media (max-width: 767px) {
   .prd__slide { gap: 32px; }
   .prd__card { padding: 24px; border-radius: 24px; }
   .prd__nombre { font-size: 24px; line-height: 32px; }
@@ -541,10 +546,10 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .sol--arco .sdial__txt { margin-top: 10px; font-size: 16px; line-height: 26px; }
 .sol--arco .sdial .scard__lista, .js .sol--arco .sdial .scard__lista { display: grid; gap: 0; margin: 16px 0 0; padding-top: 8px; }   /* el acordeón de celular la oculta: aquí siempre visible */
 .sol--arco .sdial .scard__lista a { min-height: 40px; }
-@media (max-width: 559px) and (max-height: 720px) { .sol--arco .sdial__txt { display: none; } }   /* celulares bajos: la foto no se achica de más */
+@media (max-width: 767px) and (max-height: 720px) { .sol--arco .sdial__txt { display: none; } }   /* celulares bajos: la foto no se achica de más */
 
 /* Tablet (diseño de 768 a escala) */
-@media (min-width: 560px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1023px) {
   .sol--arco .sdial__escena { padding-top: 92px; }
   .sol--arco .sdial__ventana { height: 120px; }
   .sol--arco .sdial__rueda { --r: 900px; }
@@ -641,7 +646,14 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
   .burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
   .burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
-  .header.is-open::before { opacity: 1; }
+  /* (03-12, tono del menú) Abierta, la barra es del mismo color sólido que el panel: tinta sobre secciones oscuras (y arriba del
+     hero), blanca sobre las claras */
+  .header.is-open::before { opacity: 1; background: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .header.is-claro.is-open::before { opacity: 0; }
+  .header.is-claro.is-open::after { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .header.is-claro .menu { background: var(--white); color: var(--ink); border-top: 1px solid rgb(31 11 63 / .08); }
+  .header.is-fixed.is-claro .drop__panel { background: none; border: 0; box-shadow: none; }
+  .header.is-fixed.is-claro .drop__panel a:hover, .header.is-fixed.is-claro .drop__panel a:focus-visible { background: none; }
   .menu { position: absolute; top: 72px; left: -24px; right: -24px; display: block; margin: 0; padding: 24px; background: var(--ink); max-height: calc(calc(100 * var(--vh, 1vh)) - 72px); overflow-y: auto; }
   .js .menu { opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity var(--t2) var(--ease), transform var(--t2) var(--ease), visibility 0s var(--t2); }
   .js .is-open .menu { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
@@ -654,6 +666,12 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .drop__panel a { padding: 10px 0; }
   .drop__cat { padding: 12px 0 0; }
   .menu .btn { width: 100%; }
+  /* (03-12, error técnico 4) Menú abierto: la página no se desplaza, el scroll del panel no se pasa a la página y un velo oscuro
+     la cubre (script.js lo crea; al tocarlo se cierra el menú) */
+  html.is-menu { overflow: hidden; }
+  .menu { overscroll-behavior: contain; }
+  .velo { display: block; position: fixed; z-index: 49; inset: 0; background: rgb(10 7 16 / .6); opacity: 0; visibility: hidden; transition: opacity var(--t2) var(--ease), visibility 0s var(--t2); }
+  .is-menu .velo { opacity: 1; visibility: visible; transition-delay: 0s; }
   html:not(.js) .header { position: static; background: var(--ink); }
   html:not(.js) .header__row { display: block; height: auto; padding: 20px 0; }
   html:not(.js) .menu { position: static; padding: 16px 0 0; max-height: none; }
@@ -730,9 +748,9 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .footer__prod { grid-column: 1; grid-row: 3; }
   .footer__emp { grid-column: 2; grid-row: 3; }
 }
-/* ---- Tablet, 560 a 899 (Figma «Inicio · Tablet 768», 369:535, 01-12) ---- */
+/* ---- Tablet, 768 a 1023 (Figma «Inicio · Tablet 768», 369:535, 01-12) ---- */
 .br-t { display: none; }
-@media (min-width: 560px) and (max-width: 1023px) {
+@media (min-width: 768px) and (max-width: 1023px) {
   /* Hero: título grande a 52 px de los bordes (28 dentro del contenido); bajada y botones en una columna de 406 a la derecha.
      Debajo queda el espacio de la cinta, que cruza hasta Servicios */
   .hero { padding: 176px 0 498px; }
@@ -766,7 +784,7 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .valores--carrusel { display: flex; gap: 26px; will-change: transform; }
   .valores--carrusel .valor { flex: 0 0 calc((100% - 52px) / 3); }
 }
-@media (max-width: 559px) {
+@media (max-width: 767px) {
   .footer__cols { grid-template-columns: 1fr; }
   .footer__bar { flex-direction: column; }
   .form__enviar { margin-top: 48px; }   /* el error del consentimiento ocupa dos líneas en celular y aparece en este espacio */
@@ -909,7 +927,7 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .rec__tipos { grid-template-columns: 1fr; gap: 32px; }
   .rec__tipo { min-height: 0; }
 }
-@media (max-width: 559px) {
+@media (max-width: 767px) {
   .rec { padding: 24px 0; }
   .rec__logo { font-size: 28px; line-height: 36px; }
   .rec__icono { width: 43px; height: 40px; }
@@ -922,3 +940,17 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .rec__botones .btn:last-child { flex: 1 1 100%; }
   .rec__form { gap: 48px; }
 }
+
+/* ---- (03-12, error técnico 6) Laptop, 1200 a 1439: el escritorio de 1440 se ve reducido (hasta el 83 % a 1200), y el texto
+   pequeño quedaba bajo lo legible (etiquetas en 10 px, enlaces del menú de 18 px de alto). Estas reglas lo agrandan lo justo, con
+   la escala (--z, la pone el script del <head>), para que en pantalla nunca baje de: etiquetas 12 px, texto 14 px, texto
+   secundario 13 px, y 24 px de alto en los enlaces de la barra. A 1440 o más no cambia nada ---- */
+.es-laptop :is(.etq, .over, .drop__cat, .contacto__rotulo, .sdial__contador) { font-size: max(12px, calc(12px / var(--z, 1))); }
+.es-laptop body { font-size: max(16px, calc(14px / var(--z, 1))); }
+.es-laptop .small { font-size: max(14px, calc(13px / var(--z, 1))); }
+.es-laptop .valor__txt .small { font-size: max(16px, calc(14px / var(--z, 1))); }
+.es-laptop :is(.nav__link, .logo) { min-height: max(26px, calc(24px / var(--z, 1))); }
+/* Texto con tamaño propio (no hereda del body): botones, listas de Productos y Servicios, y enlaces y datos del footer */
+.es-laptop :is(.btn, .prd__lista, .footer__grupo a, .footer__contacto .datos) { font-size: max(16px, calc(14px / var(--z, 1))); }
+.es-laptop .scard__lista a { font-size: max(15px, calc(14px / var(--z, 1))); }
+.es-laptop .sdial .scard__lista a { font-size: max(16px, calc(14px / var(--z, 1))); }

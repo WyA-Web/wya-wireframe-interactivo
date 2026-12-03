@@ -55,8 +55,16 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
 
   /* ---- Menú móvil ---- */
   const burger = $('[data-burger]');
+  /* (03-12, error técnico 4) Con el menú abierto la página queda en pausa: no se desplaza (html.is-menu), todo lo que no es el
+     header queda inerte (ni Tab ni toques ni lector de pantalla llegan ahí) y un velo oscuro sobre la página cierra el menú al tocarlo */
+  const velo = document.createElement('div');
+  velo.className = 'velo'; velo.setAttribute('aria-hidden', 'true');
+  document.body.append(velo);
+  velo.addEventListener('click', () => { menu(false); burger.focus(); });
   const menu = v => {
     header.classList.toggle('is-open', v);
+    document.documentElement.classList.toggle('is-menu', v);
+    [...document.body.children].forEach(e => { if (e !== header && e !== velo) e.inert = v; });
     burger.setAttribute('aria-expanded', v);
     burger.setAttribute('aria-label', v ? 'Cerrar menú' : 'Abrir menú');
     if (!v) cerrarDrops();
@@ -211,9 +219,9 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
      (copias ocultas para lectores de pantalla) para que el bucle no salte. Se pausa con el cursor, el foco o el dedo
      encima y fuera de pantalla. Con «reducir movimiento» no hay carrusel ---- */
   const lista = $('.valores');
-  // Carrusel de tres valores: tablet y tablet horizontal (560 a 1199)
-  const enTablet = matchMedia('(min-width: 560px) and (max-width: 1199px)');
-  const enCelular = matchMedia('(max-width: 559px)');
+  // Carrusel de tres valores: tablet y tablet horizontal (768 a 1199)
+  const enTablet = matchMedia('(min-width: 768px) and (max-width: 1199px)');
+  const enCelular = matchMedia('(max-width: 767px)');
   if (lista) {
     const caja = lista.parentElement, PASO_MS = 3000, DESLIZ_MS = 900;
     const originales = [...lista.children], N = originales.length;
@@ -253,7 +261,7 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
   }
 
   /* ---- Valores en celular (03-12, D6): la franja que se desliza lleva debajo las barras de D4, una por valor. La activa
-     sigue a la tarjeta que se ve y cada barra lleva a su tarjeta. Solo en celular (hasta 559) ---- */
+     sigue a la tarjeta que se ve y cada barra lleva a su tarjeta. Solo en celular (hasta 767) ---- */
   if (lista) {
     let barras = null;
     const pasoF = () => lista.children[1].offsetLeft - lista.children[0].offsetLeft;

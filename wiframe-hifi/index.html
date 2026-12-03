@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Grupo WYA · Wireframe Hi-Fi · Inicio</title>
+  <!-- (03-12, error técnico 7) Descripción y tarjeta para compartir (WhatsApp, LinkedIn, Facebook, X...). La imagen y la URL
+       van con dirección completa: cuando la web pase a su dominio definitivo, cambiar las tres URL -->
+  <meta name="description" content="Software a medida, datos, ventas y continuidad del negocio para empresas en Perú, con un solo equipo de principio a fin.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Grupo WYA">
+  <meta property="og:locale" content="es_PE">
+  <meta property="og:title" content="Grupo WYA · Tecnología que ordena tu operación">
+  <meta property="og:description" content="Software a medida, datos, ventas y continuidad del negocio para empresas en Perú, con un solo equipo de principio a fin.">
+  <meta property="og:url" content="https://wya-web.github.io/wya-wireframe-interactivo/wiframe-hifi/">
+  <meta property="og:image" content="https://wya-web.github.io/wya-wireframe-interactivo/wiframe-hifi/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Grupo WYA: Tecnología que ordena tu operación">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/logo-icono.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +28,7 @@
     /* Los estados ocultos solo existen con la clase js. Si script.js no arranca, se retira. */
     document.documentElement.classList.add('js');
     setTimeout(function () { if (!window.__wyaListo) document.documentElement.classList.remove('js'); }, 3000);
-    /* Escalas (01-12). Tablet, 560 a 1023: se ve el diseño de 768 en proporción (zoom = ancho / 768).
+    /* Escalas (01-12). Tablet, 768 a 1023 (03-12: antes desde 560; de 560 a 767 se achicaba al 73 %, ahora usa el diseño de celular): se ve el diseño de 768 en proporción (zoom = ancho / 768).
        Laptop, 1200 a 1439: se ve el escritorio de 1440 reducido en proporción (zoom = ancho / 1440).
        --vw, --vh y --svh dan a las unidades de pantalla su valor en px de 1440, así el hero ocupa la pantalla entera.
        window.__z es la escala: script.js y cinta.js la usan para pasar medidas de pantalla a px del diseño */
@@ -23,16 +37,16 @@
       function escalar() {
         var w = h.clientWidth, antes = window.__z;
         // El rango se elige con el ancho de la ventana (como las media queries del CSS); la escala, con el ancho sin la barra de scroll
-        var v = innerWidth, base = v >= 560 && v < 1024 ? 768 : v >= 1200 && v < 1440 ? 1440 : 0;
+        var v = innerWidth, base = v >= 768 && v < 1024 ? 768 : v >= 1200 && v < 1440 ? 1440 : 0;
         if (base) {
           var k = w / base, alto = innerHeight / k;
-          h.style.zoom = k; window.__z = k;
+          h.style.zoom = k; window.__z = k; h.style.setProperty("--z", k);   // --z: la escala, para que el CSS compense el texto pequeño
           h.style.setProperty('--vw', base / 100 + 'px'); h.style.setProperty('--vh', alto / 100 + 'px'); h.style.setProperty('--svh', alto / 100 + 'px');
           h.classList.toggle('es-laptop', base === 1440); h.classList.toggle('es-tablet', base === 768);
           h.classList.toggle('es-bajo', base === 1440 && alto <= 760);
         } else if (window.__z !== 1) {
           h.style.zoom = ''; window.__z = 1;
-          ['--vw', '--vh', '--svh'].forEach(function (p) { h.style.removeProperty(p); });
+          ['--vw', '--vh', '--svh', '--z'].forEach(function (p) { h.style.removeProperty(p); });
           h.classList.remove('es-laptop', 'es-tablet', 'es-bajo');
         }
         // Si la escala cambió después de cargar (al aparecer la barra de scroll), las secciones se vuelven a medir
