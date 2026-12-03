@@ -291,19 +291,20 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
       's-ventas': 'Equipo y herramientas para vender más y responder a tus clientes a tiempo.',
       's-continuidad': 'Comunicaciones y respaldo para que tu operación siga funcionando.'
     };
-    // Foto de cada servicio al pasar el cursor. PROVISORIAS: se reusan las fotos a color del proyecto hasta tener una por servicio
-    const F = 'assets/img/';
+    // Foto de cada servicio al pasar el cursor (03-12): una por servicio, de banco de imágenes CC0 (créditos en Imagenes UI/Creditos.md),
+    // recortadas en cuadrado. Provisorias hasta tener fotos reales de WYA
+    const F = 'assets/img/servicios/';
     const FOTOS_SERVICIO = {
-      'Sistemas multiplataforma': F + 'sol1-color.jpg',
-      'Gestión de proyectos TI': F + 'p2-color.jpg',
-      'Arquitectura empresarial': F + 'p1-color.jpg',
-      'Optimización operacional con IA': F + 'sol2-color.jpg',
-      'Enriquecimiento de bases de datos': F + 'p3-color.jpg',
-      'Asesoría de ventas': F + 'p2-color.jpg',
-      'Central telefónica Vicidial': F + 'sol3-color.jpg',
-      'Continuidad del negocio': F + 'sol4-color.jpg',
-      'Telefonía VoIP': F + 'sol3-color.jpg',
-      'Correo corporativo Zimbra': F + 'sol1-color.jpg'
+      'Sistemas multiplataforma': F + 'sistemas-multiplataforma.jpg',
+      'Gestión de proyectos TI': F + 'gestion-proyectos.jpg',
+      'Arquitectura empresarial': F + 'arquitectura-empresarial.jpg',
+      'Optimización operacional con IA': F + 'optimizacion-ia.jpg',
+      'Enriquecimiento de bases de datos': F + 'bases-de-datos.jpg',
+      'Asesoría de ventas': F + 'asesoria-ventas.jpg',
+      'Central telefónica Vicidial': F + 'central-vicidial.jpg',
+      'Continuidad del negocio': F + 'continuidad.jpg',
+      'Telefonía VoIP': F + 'telefonia-voip.jpg',
+      'Correo corporativo Zimbra': F + 'correo-zimbra.jpg'
     };
     const wrapSol = $('.wrap', solSec), filaSol = $('.sol__row', solSec);
     let dial = null, pasos = [], fotos = [], marcas = [], giro = null, contador = null, n = 0, actual = 0, meta = 0, idAnim = 0, activo = -1, capaServicio = null;
