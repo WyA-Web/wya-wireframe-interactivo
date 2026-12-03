@@ -393,13 +393,17 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
       /* (02-12) Foto por servicio: al pasar el cursor (o llegar con el teclado) por un servicio, la foto cambia en fundido por la de
          ese servicio; al salir de la lista vuelve la de la categoría. Fotos provisorias: se reusan las 7 a color del proyecto */
       // Dos capas que se alternan: al pasar de un servicio a otro, la nueva foto entra en fundido sobre la anterior
-      const capas = [0, 1].map(() => { const im = document.createElement('img'); im.className = 'sdial__foto sdial__foto--servicio'; im.alt = ''; im.decoding = 'async'; caja.append(im); return im; });
+      // (03-12, error técnico 8) Se crean recién al primer uso (cursor o teclado sobre un servicio): antes nacían vacías, sin src, y las
+      // herramientas las contaban como imágenes rotas; en celular y tablet, sin cursor, quedaban vacías siempre
+      const capas = [];
+      const crearCapas = () => { if (!capas.length) for (let k = 0; k < 2; k++) { const im = document.createElement('img'); im.className = 'sdial__foto sdial__foto--servicio'; im.alt = ''; im.decoding = 'async'; caja.append(im); capas.push(im); } };
       const capa = { classList: { remove: () => capas.forEach(c => c.classList.remove('is-on')) } };   // para pintar(): apagar ambas
       let arriba = -1;
       lista.querySelectorAll('.scard__lista a').forEach(a => {
         const src = FOTOS_SERVICIO[a.textContent.trim()]; if (!src) return;
         new Image().src = src;   // precarga
         const mostrar = () => {
+          crearCapas();
           const vis = arriba >= 0 && capas[arriba].classList.contains('is-on') ? capas[arriba] : null;
           if (vis && vis.getAttribute('src') === src) return;
           arriba = arriba === 0 ? 1 : 0;
@@ -416,7 +420,8 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
       cuerpo.append(contador, ventana, lista, caja);
       if (modo === 'arco') { escena.append(cuerpo); dial.append(escena); filaSol.after(dial); }
       else { escena.append(filaSol, cuerpo); dial.append(escena); wrapSol.prepend(dial); }
-      pasos = [...lista.children]; fotos = [...caja.children].filter(f => !capas.includes(f)); marcas = [...giro.children]; capaServicio = capa;
+      pasos = [...lista.children]; fotos = [...caja.children];   // las capas del fundido aún no existen: aquí solo están las fotos de categoría
+      marcas = [...giro.children]; capaServicio = capa;
       solSec.classList.add('sol--dial'); solSec.classList.toggle('sol--arco', modo === 'arco');
       activo = -1; actual = meta = Math.round(avance()); pintar(actual);
     };
