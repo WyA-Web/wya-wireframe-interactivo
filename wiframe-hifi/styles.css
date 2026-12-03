@@ -8,7 +8,6 @@
   --p100: #ebe3fb; --p500: #7638d0; --p700: #5b21b6; --p800: #4a1a94; --cyan: #38bdf8; --cyan-d: #0369a1;
   --title: "Geist", system-ui, "Segoe UI", Arial, sans-serif;
   --text: "Inter", system-ui, "Segoe UI", Arial, sans-serif;
-  --mono: "Geist Mono", ui-monospace, Consolas, monospace;
   --ease: cubic-bezier(.22, 1, .36, 1);
   --ease-io: cubic-bezier(.65, 0, .35, 1);   /* «ease in and out» de Smart Animate, para el hero deslizable */
   --t1: 150ms; --t2: 300ms; --t3: 600ms;
@@ -32,7 +31,7 @@ main:focus { outline: none; }
 .skip { position: fixed; z-index: 100; left: 16px; top: 16px; padding: 12px 16px; background: var(--white); color: var(--ink); border-radius: 8px; transform: translateY(-100px); }
 .skip:focus { transform: none; }
 
-/* ---- Tipografía: Geist en títulos, Inter en textos, Geist Mono en rótulos ---- */
+/* ---- Tipografía: Geist en títulos, Inter en textos, Inter 500 en rótulos (03-12: antes Geist Mono) ---- */
 .display, .h1, .h2, .h3, .h4 { font-family: var(--title); font-weight: 600; }
 .display { font-size: 72px; line-height: 76px; letter-spacing: -.02em; }
 .h1 { font-size: 56px; line-height: 64px; letter-spacing: -.02em; }
@@ -41,9 +40,9 @@ main:focus { outline: none; }
 .h4 { font-size: 20px; line-height: 28px; }
 .body-l { font-size: 20px; line-height: 32px; }
 .small { font-size: 14px; line-height: 22px; }
-/* Etiqueta de sección (03-12, como las de miscstudio.nl): punto morado de 7 px y el nombre de la sección en Mono 12 mayúsculas,
+/* Etiqueta de sección (03-12, como las de miscstudio.nl): punto morado de 7 px y el nombre de la sección en Inter 12 mayúsculas,
    24 px sobre el título. Gris en fondos claros, lila en los oscuros */
-.etq { display: flex; align-items: center; gap: 8px; margin: 0 0 24px; font: 500 12px/16px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--g500); }
+.etq { display: flex; align-items: center; gap: 8px; margin: 0 0 24px; font: 500 12px/16px var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--g500); }
 .etq::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--p500); }
 .sol .etq { color: var(--g400); }
 .contacto .etq { color: var(--p100); }
@@ -51,7 +50,7 @@ main:focus { outline: none; }
 .casos .etq { justify-content: center; }
 .cab { min-width: 0; }
 @media (max-width: 1023px) { .etq { margin-bottom: 16px; } }
-.over { font: 500 12px/16px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--cyan); }
+.over { font: 500 12px/16px var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--cyan); }
 
 /* ---- Botones ---- */
 .btns { display: flex; flex-wrap: wrap; gap: 16px; }
@@ -132,7 +131,7 @@ main:focus { outline: none; }
 .drop__panel a:focus-visible { outline-offset: -2px; }
 .drop__panel--serv { display: grid; grid-template-columns: repeat(2, max-content); gap: 16px; padding: 16px 8px 8px; }
 .drop__panel--serv a { padding: 8px 12px; }
-.drop__cat { padding: 0 12px 4px; font: 500 12px/16px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--g400); }
+.drop__cat { padding: 0 12px 4px; font: 500 12px/16px var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--g400); }
 /* Se abre desplegándose de arriba abajo, sin fundido: un fundido de opacidad anula el desenfoque del vidrio en Chrome */
 /* Aparece entero, con transparencia y un leve desplazamiento. Antes se abría con clip-path de arriba hacia abajo y en el primer
    instante solo se veía la franja del borde superior, que parecía una línea blanca (bug corregido el 30-11) */
@@ -443,7 +442,7 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 /* (03-12, D8) Tarjeta de Contacto: las redes van al final con un rótulo chico y en blanco (antes círculos morados que se perdían
    sobre el vidrio morado); así coinciden con los íconos de los datos */
 .contacto__siguenos { display: flex; align-items: center; gap: 16px; margin-top: 24px; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / .16); }   /* rótulo y redes en una fila: la tarjeta no crece más que el formulario */
-.contacto__rotulo { margin: 0; font: 500 12px/16px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--p100); }
+.contacto__rotulo { margin: 0; font: 500 12px/16px var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--p100); }
 .contacto__vidrio .redes, .footer .redes { margin-top: 0; }
 .footer .contacto__rotulo { color: var(--g400); }
 .contacto__vidrio { padding-block: 40px; }   /* antes 58: con una fila más y las redes, la tarjeta sigue terminando sobre el borde del formulario */
@@ -488,7 +487,7 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .sdial__escena .rul { max-width: 480px; gap: 0; }   /* la bajada empieza donde empieza la foto y tiene su mismo ancho */
 .sdial__escena .rul__chev { display: none; }   /* sin la flecha: el texto queda alineado con el borde de la foto */
 .sdial__cuerpo { position: relative; flex: 1; margin-top: 32px; }
-.sdial__contador { position: absolute; right: 0; top: 0; font: 500 12px/16px var(--mono); letter-spacing: .04em; color: var(--g400); }
+.sdial__contador { position: absolute; right: 0; top: 0; font: 500 12px/16px var(--text); letter-spacing: .04em; font-variant-numeric: tabular-nums; color: var(--g400); }
 .sdial__contador b { color: var(--white); font-weight: 500; }
 /* Ruleta: círculo de 880 px con el centro fuera de la pantalla; solo se ve su borde derecho, a 230 px del contenido */
 .sdial__rueda { --r: 440px; position: absolute; left: calc(230px - var(--r)); top: 50%; width: 0; height: 0; pointer-events: none; }
@@ -505,7 +504,7 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .sdial__paso { position: absolute; left: 0; top: 0; width: 100%; will-change: transform, opacity, filter; }
 .sdial__paso .over { color: var(--p100); }
 /* (02-12) Tipografía en la escala del sitio: título del servicio = H2 (40/48), igual que el de la sección y no más grande;
-   números = H4/H3 (20 y 28); servicios = texto (16/26); contador = rótulo (Mono 12) */
+   números = H4/H3 (20 y 28); servicios = texto (16/26); contador = rótulo (Inter 12) */
 .sdial__titulo { margin-top: 16px; font: 600 40px/48px var(--title); letter-spacing: -.01em; color: var(--white); text-wrap: balance; }   /* balance: dos líneas parejas */
 .sdial__txt { margin-top: 20px; color: var(--g100); }
 .sdial .scard__lista { gap: 10px; margin: 28px 0 0; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / .16); }
@@ -956,3 +955,6 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .es-laptop :is(.btn, .prd__lista, .footer__grupo a, .footer__contacto .datos) { font-size: max(16px, calc(14px / var(--z, 1))); }
 .es-laptop .scard__lista a { font-size: max(15px, calc(14px / var(--z, 1))); }
 .es-laptop .sdial .scard__lista a { font-size: max(16px, calc(14px / var(--z, 1))); }
+
+/* (03-12) Tipografía: solo Geist (títulos) e Inter (texto). Las etiquetas en mayúsculas (.etq, .over, categorías del menú, «Síguenos»)
+   y el contador de Servicios pasaron de Geist Mono a Inter 500; las mayúsculas llevan algo más de espaciado (.06em) */
