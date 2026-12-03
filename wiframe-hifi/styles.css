@@ -41,6 +41,16 @@ main:focus { outline: none; }
 .h4 { font-size: 20px; line-height: 28px; }
 .body-l { font-size: 20px; line-height: 32px; }
 .small { font-size: 14px; line-height: 22px; }
+/* Etiqueta de sección (03-12, como las de miscstudio.nl): punto morado de 7 px y el nombre de la sección en Mono 12 mayúsculas,
+   24 px sobre el título. Gris en fondos claros, lila en los oscuros */
+.etq { display: flex; align-items: center; gap: 8px; margin: 0 0 24px; font: 500 12px/16px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--g500); }
+.etq::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--p500); }
+.sol .etq { color: var(--g400); }
+.contacto .etq { color: var(--p100); }
+.contacto .etq::before { background: var(--white); }
+.casos .etq { justify-content: center; }
+.cab { min-width: 0; }
+@media (max-width: 1023px) { .etq { margin-bottom: 16px; } }
 .over { font: 500 12px/16px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--cyan); }
 
 /* ---- Botones ---- */
@@ -80,6 +90,19 @@ main:focus { outline: none; }
   background: linear-gradient(135deg, rgb(255 255 255 / .07), rgb(255 255 255 / 0) 45%), rgb(26 21 35 / .5);   /* 50 % de transparencia (30-11). Sobre secciones blancas el menú queda en 3,1:1 de contraste */
   -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3);
   opacity: 0; transition: opacity var(--t2) var(--ease); }
+/* (03-12) Sobre las secciones claras (data-tono="claro") la barra fija pasa a vidrio blanco con texto oscuro (script.js pone is-claro).
+   Con el menú del celular abierto sigue oscura, como el panel */
+.header { transition: transform var(--t2) var(--ease), color var(--t2) var(--ease); }
+.header::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity var(--t2) var(--ease);
+  border-bottom: 1px solid rgb(31 11 63 / .08); background: rgb(255 255 255 / .72); -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3); }
+.header.is-claro:not(.is-open) { color: var(--ink); }
+.header.is-claro:not(.is-open)::after { opacity: 1; }
+.header.is-claro:not(.is-open)::before { opacity: 0; }
+.header.is-claro:not(.is-open) .logo, .header.is-claro:not(.is-open) .burger { color: var(--ink); }
+.header.is-claro:not(.is-open) .logo img { filter: brightness(0); opacity: .88; }
+.header.is-claro:not(.is-open) .chev { stroke: currentColor; }
+.header .logo img { transition: filter var(--t2) var(--ease); }
+.drop__panel { color: var(--white); }   /* el panel es oscuro aunque la barra esté clara */
 .header.is-fixed { transform: translateY(-34px); }
 .header.is-fixed::before { opacity: 1; }
 .header__row { position: relative; display: flex; align-items: center; height: 114px; padding: 50px 0 16px; }
@@ -181,8 +204,9 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .prd { position: relative; isolation: isolate; overflow: hidden; background: #f7f5fb;
   /* Un solo margen para los cuatro lados (02-12): 130 px en 1920 × 1080; se achica con el ancho (6,771 vw) o con el alto,
      lo que llegue antes, para que el panel (722 px de alto como mínimo) entre en la pantalla */
-  --i: clamp(24px, min(calc(6.771 * var(--vw, 1vw)), calc((100 * var(--vh, 1vh) - 722px) / 2)), 130px);
-  padding: var(--i); }
+  --i: clamp(24px, min(calc(6.771 * var(--vw, 1vw)), calc((100 * var(--vh, 1vh) - 762px) / 2)), 130px);
+  padding: calc(var(--i) + 40px) var(--i) var(--i); }   /* +40: la etiqueta (16 + 24) va sobre el panel */
+.prd__etq { position: absolute; left: var(--al); bottom: 100%; }
 .prd__fondos { position: absolute; inset: 0; z-index: -2; }
 .prd__fondo { position: absolute; inset: 0; opacity: 0; transition: opacity var(--t3) var(--ease); }
 .prd__fondo.is-on { opacity: 1; }
@@ -210,8 +234,11 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .prd__marco path { fill: rgb(255 255 255 / .3); fill-rule: evenodd; stroke: none; }
 /* Desenfoque de fondo de 25 en Figma; script.js recorta el svg con la misma forma del marco */
 .prd__marco { -webkit-backdrop-filter: blur(12.5px); backdrop-filter: blur(12.5px); }
-.prd__panel { position: relative; container-type: size; height: max(722px, calc(100 * var(--vh, 1vh) - 2 * var(--i))); }
-.prd__titulo { position: absolute; left: 0; top: 0; width: 474px; margin: 0;
+.prd__panel { position: relative; container-type: size; height: max(722px, calc(100 * var(--vh, 1vh) - 2 * var(--i) - 40px)); }
+/* (03-12) El título y la tarjeta arrancan en el borde del logo (contenedor .wrap de 1440); el panel sigue más ancho, como en Figma.
+   --al = distancia del borde del panel al del contenedor: (ancho del panel − ancho del contenedor) / 2, nunca negativa */
+.prd__panel { --al: max(0px, calc((100% - min(1440px, 100% + 2 * var(--i) - 48px)) / 2)); }
+.prd__titulo { position: absolute; left: var(--al); top: 0; width: 474px; margin: 0;
   background: linear-gradient(90deg, #1f0b3f, var(--p700)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .prd__slides { position: absolute; inset: 0; }
 /* Transición entre productos (03-12): el que sale se desvanece subiendo un poco (250 ms) y el que entra aparece por partes:
@@ -234,7 +261,7 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 @keyframes prd-sale { to { opacity: 0; translate: 0 -10px; } }
 @keyframes prd-se-va { to { opacity: 0; translate: -32px 0; scale: .97; } }
 @keyframes prd-llega { from { opacity: 0; translate: 64px 0; scale: .97; } }
-.prd__card { position: absolute; left: 32px; bottom: 32px; z-index: 1; display: flex; flex-direction: column; width: 572px; min-height: 498px; padding: 32px; border-radius: 32px; background: rgb(255 255 255 / .8); }
+.prd__card { position: absolute; left: max(32px, var(--al)); bottom: 32px; z-index: 1; display: flex; flex-direction: column; width: 572px; min-height: 498px; padding: 32px; border-radius: 32px; background: rgb(255 255 255 / .8); }
 .prd__nombre { margin: 0; color: var(--p700); }
 .prd__bajada { margin: 16px 0 0; color: #1f0b3f; font: 500 20px/30px var(--text); }
 .prd__lista { display: grid; gap: 16px; margin: 26px 0 0; padding: 0; list-style: none; color: #5e5873; font: 400 16px/24px var(--text); }
@@ -258,8 +285,10 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .prd__mock { position: absolute; top: 50%; container-type: inline-size; transform: translateY(calc(-50% + var(--dy))); }
 /* En paneles más angostos (laptop) el mockup se acerca a la tarjeta: 720 px en 1660 de panel, 644 como mínimo */
 /* El ancho también se limita por el alto del panel (cqh), para que en pantallas muy anchas el mockup no se salga por arriba y por abajo */
-.prd__mock--ds { --ml: clamp(644px, calc(604px + (100% - 1245px) * .2795), 720px); left: var(--ml); width: min(calc(100% - var(--ml) + 60px), calc((100cqh - 140px) * 1.5625)); --dy: 20px; }
-.prd__mock--vd { --ml: clamp(636px, calc(604px + (100% - 1245px) * .2072), 690px); left: var(--ml); width: min(calc(100% - var(--ml) + 30px), calc((100cqh - 90px) * 1.3717)); --dy: 15px; aspect-ratio: 1000 / 729; }
+/* (03-12) El mockup arranca a una distancia fija del borde derecho de la tarjeta (que se mueve con --al): 116 px en Data Scan
+   y 86 px en Vicidial, como en Figma; en paneles angostos se acerca hasta 72 y 56 px */
+.prd__mock--ds { --ml: calc(max(32px, var(--al)) + 572px + clamp(72px, calc((100% - 1245px) * .2795), 116px)); left: var(--ml); width: min(calc(100% - var(--ml) + 60px), calc((100cqh - 140px) * 1.5625)); --dy: 20px; }
+.prd__mock--vd { --ml: calc(max(32px, var(--al)) + 572px + clamp(56px, calc((100% - 1245px) * .2072), 86px)); left: var(--ml); width: min(calc(100% - var(--ml) + 30px), calc((100cqh - 90px) * 1.3717)); --dy: 15px; aspect-ratio: 1000 / 729; }
 .prd__win { display: block; width: 100%; height: auto; border-radius: 1.6cqw; box-shadow: 0 3.2cqw 8cqw rgb(31 11 63 / .18); }
 .prd__mock--vd .prd__win { position: absolute; border-radius: 1.2cqw; box-shadow: 0 2.8cqw 7.2cqw rgb(31 11 63 / .18); }
 .prd__win--1 { left: 21%; top: 0; width: 76%; }
@@ -273,6 +302,7 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .prd__marco { display: none; }
   .prd__panel { container-type: normal; width: min(1440px, 100% - 48px); height: auto; margin-inline: auto; }
   .prd__titulo { position: static; width: auto; max-width: 474px; }
+  .prd__etq { position: static; }
   .prd__slides { position: relative; display: grid; margin-top: 40px; }
   .prd__slide { position: relative; inset: auto; grid-area: 1 / 1; display: flex; flex-direction: column; gap: 40px; }
   .prd__card { position: relative; left: auto; bottom: auto; width: auto; min-height: 0; }
@@ -735,7 +765,11 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
   .hero { display: flex; flex-direction: column; min-height: calc(100 * var(--svh, 1svh)); padding: clamp(88px, calc(13 * var(--svh, 1svh)), 104px) 0 clamp(24px, calc(5 * var(--svh, 1svh)), 40px); }
   .hero > .wrap.hero__slides, .hero #slide-1, .hero .hero__grid, .hero .hero__grid > div { display: flex; flex-direction: column; flex: 1 0 auto; }
   .hero .display { font-size: min(41px, calc(9.647 * var(--vw, 1vw)), calc(5.6 * var(--svh, 1svh))); line-height: 1.18; letter-spacing: -.0215em; margin-bottom: 40px; }
-  .hero__sub { margin-top: auto; }   /* empuja bajada y botones al pie de la pantalla */
+  /* (03-12) El título, la bajada y los botones van juntos (antes la bajada bajaba al pie y dejaba un hueco de ~200 px);
+     el hero ya no ocupa toda la pantalla y la cinta queda detrás, sobre el fondo oscuro que sigue en Servicios */
+  .hero { min-height: 0; padding-bottom: 64px; }
+  .hero .display { margin-bottom: 32px; }
+  .hero__sub { margin-top: 0; }
   .hero__btns { margin-top: clamp(16px, calc(3 * var(--svh, 1svh)), 24px); }
   .cinta { opacity: 1; }
   /* Servicios: acordeón (script.js pone el botón). Filas blancas de 74 con el título y una flecha; al abrir, la lista de servicios */

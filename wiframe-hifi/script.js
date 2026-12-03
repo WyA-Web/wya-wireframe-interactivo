@@ -16,6 +16,19 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
   const alBajar = () => header.classList.toggle('is-fixed', scrollY > 40);
   addEventListener('scroll', alBajar, { passive: true });
   alBajar();
+  // (03-12) Barra clara sobre las secciones claras: se mira qué sección queda a media altura de la barra visible
+  const claras = $$('[data-tono="claro"]');
+  let tonoPedido = 0;
+  const tono = () => {
+    tonoPedido = 0;
+    const b = header.getBoundingClientRect(), y = (Math.max(0, b.top) + b.bottom) / 2;
+    header.classList.toggle('is-claro', header.classList.contains('is-fixed') && claras.some(s => { const r = s.getBoundingClientRect(); return r.top <= y && r.bottom > y; }));
+  };
+  const pedirTono = () => { if (!tonoPedido) tonoPedido = requestAnimationFrame(tono); };
+  addEventListener('scroll', pedirTono, { passive: true });
+  addEventListener('resize', pedirTono);
+  header.addEventListener('transitionend', pedirTono);   // la barra sube 34 px al fijarse
+  tono();
 
   /* ---- Desplegables: mouse, clic, teclado y Escape ---- */
   const drops = $$('[data-drop]').map(el => ({ el, btn: $('button', el), porHover: false, reloj: 0 }));
@@ -503,7 +516,7 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
       const card = $('.prd__card', slides[0]), tit = $('.prd__titulo', prd), ny = y + card.offsetTop - R;
       const rg = document.createRange(); rg.selectNodeContents(tit);
       const rt = tit.getBoundingClientRect(), rx = rg.getBoundingClientRect();
-      const textoDer = x + tit.offsetWidth * (rx.right - rt.left) / rt.width, textoAbajo = y + tit.offsetHeight;
+      const textoDer = x + tit.offsetLeft + tit.offsetWidth * (rx.right - rt.left) / rt.width, textoAbajo = y + tit.offsetHeight;
       const nx = Math.round(Math.min(textoDer + (ny - textoAbajo), x + card.offsetLeft + card.offsetWidth));
       marco.setAttribute('viewBox', `0 0 ${W} ${H}`);
       const d = `M0 0H${W}V${H}H0Z` + redondear([[nx, y], [x + w, y], [x + w, y + h], [x, y + h], [x, ny], [nx, ny]]);

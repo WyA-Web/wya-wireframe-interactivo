@@ -126,7 +126,7 @@
         <div class="sol__row">
           <!-- Título a la izquierda y bajada a la derecha (135:2525, 135:2460).
                Los 5 problemas de la antigua ruleta pasan a la página Servicios (2.0.2) -->
-          <h2 class="h2" id="t-sol">Lo que resolvemos por ti</h2>
+          <div class="cab"><p class="etq">Servicios</p><h2 class="h2" id="t-sol">Lo que resolvemos por ti</h2></div>
           <p class="rul body-l"><svg class="rul__chev" viewBox="0 0 10 17" width="10" height="17" aria-hidden="true"><path d="M1.2 1.2 8.8 8.5l-7.6 7.3"/></svg><span>Vender, atender, operar y decidir: te ayudamos en cada paso con sistemas que ya funcionan.</span></p>
         </div>
 
@@ -145,7 +145,7 @@
          Fondo: manchas moradas en movimiento (en Figma, la foto de referencia desenfocada) y un marco de vidrio blanco al 25 % alrededor del panel en L.
          Mockups: Data Scan es una pantalla de ejemplo con datos ficticios; Vicidial son capturas reales de la plataforma con el usuario,
          la sesión y la IP del servidor desenfocados (exportados así de Figma, sin los datos originales). -->
-    <section class="prd" id="productos" aria-labelledby="t-prod" aria-roledescription="carrusel" data-prd>
+    <section class="prd" data-tono="claro" id="productos" aria-labelledby="t-prod" aria-roledescription="carrusel" data-prd>
       <!-- Manchas moradas desenfocadas que derivan despacio, como las del hero. Siguen las sombras de las fotos de referencia de Figma:
            Data Scan, la sala de servidores (gabinete a la izquierda, racks al centro y a la derecha, cables del techo);
            Vicidial, el escritorio (teléfono, sillas y techo). Posición y tamaño en % de la sección (--x, --y, --w, --h) -->
@@ -165,6 +165,7 @@
       </div>
       <svg class="prd__marco" aria-hidden="true" focusable="false"><path data-prd-marco/></svg>
       <div class="prd__panel" data-prd-panel>
+        <p class="etq prd__etq">Productos</p>
         <h2 class="h1 prd__titulo" id="t-prod">Plataformas listas para implementar</h2>
         <div class="prd__slides">
           <article class="prd__slide is-on" id="p-datascan" aria-roledescription="diapositiva" aria-label="1 de 2: Data Scan" data-i="0">
@@ -213,8 +214,9 @@
          Título cambiado el 30-11 (antes «Resultados en empresas reales»: prometía resultados que la franja no muestra).
          Tamaños con compensación óptica (30-11): misma área visual según la proporción de cada logo, un poco más
          para los finos (American Industries) y un poco menos para los macizos (Almpes, OYM) -->
-    <section class="casos" id="casos" aria-labelledby="t-casos">
+    <section class="casos" data-tono="claro" id="casos" aria-labelledby="t-casos">
       <div class="wrap">
+        <p class="etq rv">Clientes</p>
         <h2 class="h2 rv" id="t-casos">Empresas que trabajan con nosotros</h2>
         <ul class="logos" aria-label="Clientes">
           <li class="logo-c rv"><img src="assets/logos/american-industries.png" width="92" height="88" alt="American Industries" loading="lazy"></li>
@@ -231,12 +233,12 @@
     <!-- 1.5 NOSOTROS (Figma 306:370, 30-11): título y texto arriba, video a la izquierda y, a la derecha, Misión y Visión
          (íconos Ruta y Brújula de Lucide). Al hacer scroll la sección queda fija un tramo y solo la columna derecha pasa,
          con un fundido suave, a los valores con ícono (311:577); el switch de abajo marca el estado. En celular, ventanas bajas o «reducir movimiento»: todo apilado -->
-    <section class="nos" id="nosotros" aria-labelledby="t-nos" data-nos>
+    <section class="nos" data-tono="claro" id="nosotros" aria-labelledby="t-nos" data-nos>
       <div class="nos__pin">
         <canvas class="nos__fondo" data-manchas-nos aria-hidden="true"></canvas>   <!-- manchas lilas (Figma 358:84 y 358:85), cinta.js -->
         <div class="wrap">
           <div class="nos__head">
-            <h2 class="h2 nos__titulo rv" id="t-nos">Somos tu socio tecnológico</h2>
+            <div class="cab"><p class="etq rv">Nosotros</p><h2 class="h2 nos__titulo rv" id="t-nos">Somos tu socio tecnológico</h2></div>
             <p class="body-l nos__txt rv">Desde 2023 trabajamos con empresas peruanas para que vendan más y decidan con datos.</p>
           </div>
           <div class="nos__grid">
@@ -281,6 +283,7 @@
       <canvas class="contacto__fondo" data-cinta-contacto aria-hidden="true"></canvas>
       <div class="wrap contacto__grid">
         <div class="contacto__izq">
+          <p class="etq rv">Contacto</p>
           <h2 class="h1 rv" id="t-contacto">Contacto</h2>
           <p class="body-l contacto__txt rv">Cuéntanos qué necesitas y te respondemos en 48 horas con una propuesta concreta.</p>
           <div class="contacto__vidrio rv">
