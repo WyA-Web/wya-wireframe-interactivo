@@ -579,23 +579,47 @@ const CASCADA_MS = 80;    // desfase entre elementos de un grupo
     $$('[data-rotar]', prd).forEach(mock => {
       const wins = $$('.prd__win', mock), frente = wins.length - 1, slide = mock.closest('.prd__slide');
       const pos = w => +w.dataset.pos;
-      let ocupado = false;
+      let ocupado = false, ultimo = performance.now(), pendiente = null;
       const conMouse = matchMedia('(hover: hover)');
-      // La ventana w salta a "destino" (0: al fondo, frente: adelante); las que estaban entre medio se corren un puesto
+      const espera = ms => new Promise(r => setTimeout(r, ms));
+      // La ventana w salta a "destino" (0: al fondo, frente: adelante); las que estaban entre medio se corren un puesto.
+      // (03-12) Mientras se desvanece, w va por encima de todas (z-index 9): la que avanza a su puesto ya no la tapa de golpe.
+      // Si el navegador congela la animación (pestaña oculta), el tope de tiempo evita que la rotación quede trabada
+      // Un clic que llega en pleno movimiento no se pierde: queda en espera y se aplica al terminar
+      const libre = () => { ocupado = false; ultimo = performance.now(); if (pendiente) { const q = pendiente; pendiente = null; saltar(q, frente); } };
       const saltar = async (w, destino) => {
-        if (ocupado || pos(w) === destino) return;
-        ocupado = true;
+        if (ocupado) { if (destino === frente) pendiente = w; return; }
+        if (pos(w) === destino) return;
+        ocupado = true; ultimo = performance.now();
         const p = pos(w), animar = !reduce.matches;
+        // Con clic (al frente): la ventana elegida se desliza adelante por encima de las demás, sin desvanecerse; las otras retroceden
+        if (destino === frente) {
+          const dur = animar ? 700 : 0;
+          wins.forEach(o => { o.style.transitionDuration = dur + 'ms'; });
+          w.style.zIndex = 9;
+          wins.forEach(o => { if (o !== w && pos(o) > p) o.dataset.pos = pos(o) - 1; });
+          w.dataset.pos = destino;
+          await espera(dur + 50);
+          wins.forEach(o => { o.style.transitionDuration = ''; });
+          w.style.zIndex = '';
+          libre();
+          return;
+        }
+        w.style.zIndex = 9;
         wins.forEach(o => { if (o === w) return; const q = pos(o); if (destino === 0 && q < p) o.dataset.pos = q + 1; if (destino === frente && q > p) o.dataset.pos = q - 1; });
         let sale = null;
-        if (animar) { sale = w.animate([{ opacity: 1 }, { opacity: 0, scale: .98 }], { duration: 600, easing: 'cubic-bezier(.45, 0, .55, 1)', fill: 'forwards' }); await sale.finished; }
-        w.style.transition = 'none'; w.dataset.pos = destino; w.offsetWidth; w.style.transition = '';
+        if (animar) { sale = w.animate([{ opacity: 1 }, { opacity: 0, scale: .98 }], { duration: 600, easing: 'cubic-bezier(.45, 0, .55, 1)', fill: 'forwards' }); await Promise.race([sale.finished, espera(700)]).catch(() => {}); }
+        w.style.transition = 'none'; w.style.zIndex = ''; w.dataset.pos = destino; w.offsetWidth; w.style.transition = '';
         if (animar) { w.animate([{ opacity: 0, scale: .98 }, { opacity: 1, scale: 1 }], { duration: 1000, easing: 'cubic-bezier(.25, 0, .25, 1)' }); sale.cancel(); }
-        setTimeout(() => { ocupado = false; }, animar ? 1000 : 0);
+        await espera(animar ? 1000 : 0);
+        libre();
       };
       mock.addEventListener('click', e => { const w = e.target.closest('.prd__win'); if (w) saltar(w, frente); });
+      // El reloj vuelve a cero al entrar el producto y al sacar el mouse: la primera rotación llega 6,5 s después, no a mitad de la entrada
+      new MutationObserver(() => { if (slide.classList.contains('is-on')) ultimo = performance.now(); }).observe(slide, { attributes: true, attributeFilter: ['class'] });
+      mock.addEventListener('pointerleave', () => { ultimo = performance.now(); });
       const activa = () => !reduce.matches && !(conMouse.matches && mock.matches(':hover')) && slide.classList.contains('is-on') && !prd.classList.contains('is-quieto') && !document.hidden;
-      setInterval(() => { if (activa()) saltar(wins.find(w => pos(w) === frente), 0); }, 6500);
+      setInterval(() => { if (!activa()) { ultimo = Math.max(ultimo, performance.now() - 5500); return; } if (performance.now() - ultimo >= 6500) saltar(wins.find(w => pos(w) === frente), 0); }, 250);
     });
   }
 
