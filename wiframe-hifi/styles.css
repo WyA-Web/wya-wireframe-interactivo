@@ -509,9 +509,9 @@ html:not(.js) .drop:hover .drop__panel, html:not(.js) .drop:focus-within .drop__
 .sdial__marca { position: absolute; left: 0; top: 0; height: 0; display: flex; align-items: center; gap: 16px; transform: rotate(var(--a)) translateX(calc(var(--r) - 5px)); transform-origin: 0 50%; }
 .sdial__punto { width: 10px; height: 10px; border: 1px solid rgb(255 255 255 / .35); border-radius: 50%; background: var(--ink); transition: background-color var(--t2) var(--ease), border-color var(--t2) var(--ease), box-shadow var(--t2) var(--ease); }
 .sdial__num { font: 600 20px/1 var(--title); color: var(--g500); transition: color var(--t2) var(--ease), font-size var(--t2) var(--ease); }
-/* (04-12) Decisión 3 del manual: el celeste destaca el dato clave, solo sobre oscuro. Aquí, el marcador de la categoría activa */
-.sdial__marca.is-activa .sdial__punto { border-color: var(--cyan); background: var(--cyan); box-shadow: 0 0 0 6px rgb(56 189 248 / .22); }
-.sdial__marca.is-activa .sdial__num { font-size: 28px; color: var(--cyan); }
+/* (04-12) Decisión 3 del manual: en la web el celeste aparece solo con datos; mientras no los haya, el acento sobre oscuro es el lila (#c4b5fd, el mismo de «Transformamos el futuro» del hero) */
+.sdial__marca.is-activa .sdial__punto { border-color: #c4b5fd; background: #c4b5fd; box-shadow: 0 0 0 6px rgb(196 181 253 / .22); }
+.sdial__marca.is-activa .sdial__num { font-size: 28px; color: #c4b5fd; }
 /* Categorías: apiladas en el mismo lugar; el script las desplaza, atenúa y desenfoca según el avance */
 .sdial__pasos { position: absolute; left: 330px; top: 50%; width: 440px; }
 .sdial__paso { position: absolute; left: 0; top: 0; width: 100%; will-change: transform, opacity, filter; }
