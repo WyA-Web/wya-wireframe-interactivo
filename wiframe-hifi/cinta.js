@@ -1,6 +1,6 @@
 /* Cinta de marca · Grupo WYA · sin librerías
    Réplica de la cinta de Figma: la misma curva (Vector 1 del blend 146:2249) recorrida por círculos con
-   degradado #5B21B6 → #280F50, igual que el blend de Figma, pero sellados en un canvas (unos 1 000 por cuadro).
+   degradado #5B21B6 → #1F0B3F (07-12: antes #280F50, fuera de la paleta; ahora Purple 950), pero sellados en un canvas (unos 1 000 por cuadro).
    · Hero: al cargar, la cinta entra arrastrándose por su trazo; ondula lento y cada tanto sale y vuelve a entrar.
      Cinta y anillo con grano y desenfoque progresivo (de nítido a 25, como Frame 41 y 42) sobre tres manchas moradas muy desenfocadas con grano, que derivan y se deforman despacio (30-11; ya sin vidrio).
    · Plataformas: al bajar, la cinta sale de cada tarjeta y entra en la siguiente.
@@ -202,7 +202,7 @@
     const conFiltro = 'filter' in cctx;
     const K = 1 / 4;                       // resolución del lienzo de las manchas (se desenfocan igual)
     let granoCinta = null;
-    const sp1 = sello(128, '#5b21b6', '#280f50', 8.42), sp2 = sello(128, '#5b21b6', '#280f50', 0);   // 128 px: el borde no se ablanda al ampliar
+    const sp1 = sello(128, '#5b21b6', '#1f0b3f', 8.42), sp2 = sello(128, '#5b21b6', '#1f0b3f', 0);   // 128 px: el borde no se ablanda al ampliar
     let g = null, t0 = 0;
 
     // Grano fino (NOISE de las manchas: monótono, tamaño 0,5, negro 25 %)
